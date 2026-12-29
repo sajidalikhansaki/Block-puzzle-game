@@ -31,6 +31,10 @@
   canvas { display:block; width:100%; }
   .footer { text-align:center; margin-top:6px; color:#bcd0ff; font-size:14px; }
   .footer b { color:#ffc93c; }
+  .owner { font-size:17px; font-weight:900; letter-spacing:.4px;
+    background:linear-gradient(90deg,#ffeb3b,#ff9800,#f44336,#e91e63,#9c27b0,#2196f3,#00e676);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .builtby { font-size:15px; font-weight:800; color:#00e5ff; text-shadow:0 0 10px rgba(0,229,255,.8); }
   #combo { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%) scale(.6);
     font-size:42px; font-weight:900; color:#ffcf3f; text-shadow:0 4px 0 rgba(0,0,0,.35);
     opacity:0; pointer-events:none; z-index:55; text-align:center; }
@@ -88,7 +92,7 @@
   </div>
   <div class="score" id="score">0</div>
   <div id="gameBox"><canvas id="cv"></canvas></div>
-  <div class="footer">Create by : <b>Sajidwebstudio.com</b></div>
+  <div class="footer"><span class="owner">👑 Owner: Talha Ansari</span><br><span class="builtby">Built by : Sajidwebstudio.com</span></div>
 </div>
 <div id="combo"></div>
 <div class="overlay" id="overlay">
@@ -106,7 +110,7 @@
     <p>Aim with your finger or mouse, release to shoot.<br>
     Match 3 or more bubbles of the same color to pop them!</p>
     <button class="btn" id="playBtn">▶ Play</button>
-    <p style="margin-top:16px;font-size:13px">Create by : <b style="color:#ffc93c">Sajidwebstudio.com</b></p>
+    <p style="margin-top:16px"><span class="owner">👑 Owner: Talha Ansari</span><br><span class="builtby">Built by : Sajidwebstudio.com</span></p>
   </div>
 </div>
 <div class="overlay" id="levelOverlay">
