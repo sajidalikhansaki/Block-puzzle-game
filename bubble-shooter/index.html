@@ -11,25 +11,25 @@
     background: radial-gradient(ellipse at 50% 85%, #4a2a9e 0%, #241463 45%, #12083d 100%);
     min-height:100vh; touch-action:none; user-select:none; -webkit-user-select:none;
   }
-  .wrap { max-width:460px; margin:0 auto; padding:12px 12px 20px; width:100%; }
+  .wrap { max-width:460px; margin:0 auto; padding:8px 10px 12px; width:100%; }
   @media (max-width:380px) { .logo{font-size:25px} .score{font-size:36px} .best{font-size:15px} }
   .top { display:flex; justify-content:space-between; align-items:center; }
   .best { background:rgba(0,0,0,.3); border-radius:20px; padding:6px 16px 6px 10px;
     font-weight:700; color:#ffc93c; font-size:18px; }
   .icon-btn { background:rgba(255,255,255,.15); border:none; color:#cfe3ff; font-size:20px;
     width:42px; height:42px; border-radius:50%; cursor:pointer; }
-  .logo { text-align:center; font-size:32px; font-weight:900; letter-spacing:1px; margin:2px 0;
+  .logo { text-align:center; font-size:26px; font-weight:900; letter-spacing:1px; margin:2px 0;
     text-shadow:0 3px 0 rgba(0,0,0,.3); }
   .logo span:nth-child(1){color:#ff5da2}.logo span:nth-child(2){color:#ffb03a}
   .logo span:nth-child(3){color:#3ecf4e}.logo span:nth-child(4){color:#4fc3f7}
   .logo span:nth-child(5){color:#ffcf3f}.logo span:nth-child(6){color:#b388ff}
-  .score { text-align:center; font-size:44px; font-weight:800; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .score { text-align:center; font-size:34px; line-height:1.1; font-weight:800; text-shadow:0 3px 0 rgba(0,0,0,.25); }
   .score.pop { animation:scorePop .3s ease; }
   @keyframes scorePop { 50% { transform:scale(1.15); } }
-  #gameBox { position:relative; border-radius:14px; overflow:hidden;
+  #gameBox { position:relative; border-radius:14px; overflow:hidden; margin:0 auto; width:min(100%, calc((100dvh - 255px) * 0.83)); min-width:260px;
     box-shadow:0 12px 34px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.08); }
   canvas { display:block; width:100%; }
-  .footer { text-align:center; margin-top:10px; color:#bcd0ff; font-size:14px; }
+  .footer { text-align:center; margin-top:6px; color:#bcd0ff; font-size:14px; }
   .footer b { color:#ffc93c; }
   #combo { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%) scale(.6);
     font-size:42px; font-weight:900; color:#ffcf3f; text-shadow:0 4px 0 rgba(0,0,0,.35);
@@ -49,14 +49,14 @@
     font-size:20px; font-weight:800; padding:14px 38px; border-radius:30px; cursor:pointer;
     box-shadow:0 6px 0 #b85a08; }
   .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #b85a08; }
-  .modes { display:flex; gap:8px; justify-content:center; margin:8px 0 4px; }
+  .modes { display:flex; gap:8px; justify-content:center; margin:5px 0 2px; }
   .mode-btn { background:rgba(255,255,255,.15); color:#cfe3ff; border:2px solid transparent;
-    font-size:16px; font-weight:800; padding:9px 20px; border-radius:24px; cursor:pointer; }
+    font-size:15px; font-weight:800; padding:7px 16px; border-radius:24px; cursor:pointer; }
   .mode-btn.active { background:linear-gradient(180deg,#ff7ac8,#e91e63); color:#fff;
     border-color:#ffc1e3; box-shadow:0 4px 0 #a3134f; }
-  #levelBar { display:none; text-align:center; margin:4px 0 8px; }
+  #levelBar { display:none; text-align:center; margin:2px 0 4px; }
   #levelBar.show { display:block; }
-  #levelText { font-size:19px; font-weight:800; color:#ffcf3f; }
+  #levelText { font-size:16px; font-weight:800; color:#ffcf3f; white-space:nowrap; }
   .progress { height:14px; background:rgba(0,0,0,.3); border-radius:8px; margin:6px 10px 0; overflow:hidden; }
   #progressFill { height:100%; width:0%; border-radius:8px; transition:width .35s ease;
     background:linear-gradient(90deg,#ff7ac8,#ffcf3f); }
