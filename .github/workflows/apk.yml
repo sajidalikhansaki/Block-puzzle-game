@@ -3,7 +3,7 @@
 name: Build APK
 on:
   push:
-    branches: [main, apk-check]
+    branches: [main]
     paths: ['bubble-shooter/**', 'bubble-android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
@@ -38,6 +38,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: bash bubble-android/phone-test.sh
+      - name: Small screenshots in the log
+        continue-on-error: true
+        run: |
+          which convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick) >/dev/null
+          for i in 1 2 3; do echo "SHOT$i $(convert phone-$i.png -resize 300x -quality 60 jpg:- | base64 -w0)"; done
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: phone-test, path: phone-*.png, if-no-files-found: ignore }
@@ -47,3 +52,5 @@ jobs:
         run: |
           gh release view bubble-shooter >/dev/null 2>&1 || gh release create bubble-shooter --title "Bubble Shooter (test APK)" --notes "Owner: Talha Ansari. Created by Sajidwebstudio.com"
           gh release upload bubble-shooter BubbleShooter.apk --clobber
+          cp BubbleShooter.apk Bubble-Shooter-Talha.apk
+          gh release upload bubble-shooter Bubble-Shooter-Talha.apk --clobber
