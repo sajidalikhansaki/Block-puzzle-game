@@ -511,6 +511,20 @@ document.getElementById('soundBtn').onclick = e => {
   soundOn = !soundOn;
   e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
 };
+let coins = +localStorage.getItem('bubbleCoins') || 0;
+function showCoins() { document.getElementById('coins').textContent = coins; }
+function claimBonus(key, amount, days, btn) {
+  const last = +localStorage.getItem(key) || 0;
+  const wait = days * 86400000 - (Date.now() - last);
+  if (last && wait > 0) { btn.textContent = '⏳ ' + Math.ceil(wait / 3600000) + 'h baaki'; return; }
+  coins += amount; localStorage.setItem('bubbleCoins', coins);
+  localStorage.setItem(key, Date.now()); showCoins();
+  popup = { text: '🎁 +' + amount + ' coins!', t: 60 }; beep(880);
+}
+document.getElementById('dailyBtn').onclick = e => claimBonus('bonusDaily', 500, 1, e.target);
+document.getElementById('weeklyBtn').onclick = e => claimBonus('bonusWeekly', 2000, 7, e.target);
+document.getElementById('monthlyBtn').onclick = e => claimBonus('bonusMonthly', 10000, 30, e.target);
+showCoins();
 newGame();
 loop();
 </script>
