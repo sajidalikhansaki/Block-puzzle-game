@@ -10,4 +10,4 @@ A mobile-friendly block puzzle game. Drag the pieces onto the 8x8 board, complet
 ## Run
 Open `index.html` in any browser. No build step needed.
 
-Made by Sajid.
+Create by : Sajidwebstudio.com
