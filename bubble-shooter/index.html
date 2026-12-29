@@ -115,7 +115,7 @@
 <script>
 const COLS = 11, R = 20, ROWH = R * 1.74;
 const W = COLS * R * 2 + R, H = 560;
-const COLORS = ['#f44336','#ff9800','#ffeb3b','#4caf50','#2196f3','#e91e63','#9c27b0'];
+const COLORS = ['#f44336','#ff9800','#ffeb3b','#4caf50','#2196f3','#00bcd4','#9c27b0'];
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 cv.width = W * DPR; cv.height = H * DPR;
@@ -175,7 +175,7 @@ function setupLevel() {
         if (r > 1 && d >= (r < rows/2 ? r + 1 : rows - r) && (r + c) % 3 === 0) color = null;
       } else if (pattern === 1) {   // heart-ish
         const inHeart = (r < 3 && d > 1 && d < 4.5) || (r >= 2 && d < rows - r + 1);
-        color = inHeart ? (d < 2 ? '#e91e63' : pal[c % nColors]) : null;
+        color = inHeart ? (d < 2 ? '#f44336' : pal[c % nColors]) : null;
         if (r === 0) color = pal[c % nColors];
       } else if (pattern === 2) {   // rainbow stripes
         color = pal[r % nColors];
@@ -263,7 +263,7 @@ function render() {
   drawBubble(sx, sy, shooter, R + 3);
   drawBubble(sx - 74, sy + 12, nextColor, R - 5);
   ctx.fillStyle = '#cfe3ff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
-  ctx.fillText('NEXT', sx - 74, sy + 42);
+  ctx.fillText('NEXT ⇄', sx - 74, sy + 42);
 }
 function hitsBubble(x, y) {
   for (let r = 0; r < grid.length; r++)
@@ -388,7 +388,18 @@ function setAim(e) {
   render();
 }
 let aiming = false;
-cv.addEventListener('pointerdown', e => { if (!started || over) return; aiming = true; setAim(e); e.preventDefault(); });
+cv.addEventListener('pointerdown', e => {
+  if (!started || over) return;
+  const rect = cv.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * W / rect.width;
+  const y = (e.clientY - rect.top) * H / rect.height;
+  // tap NEXT bubble (or shooter) to swap instead of shooting
+  if (!shot && Math.hypot(x - (W/2 - 74), y - (H - 32)) < 42) {
+    [shooter, nextColor] = [nextColor, shooter];
+    beep(640); render(); e.preventDefault(); return;
+  }
+  aiming = true; setAim(e); e.preventDefault();
+});
 cv.addEventListener('pointermove', e => { if (aiming) { setAim(e); e.preventDefault(); } });
 window.addEventListener('pointerup', () => {
   if (!aiming) return;
