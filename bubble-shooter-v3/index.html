@@ -15,6 +15,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .ic{width:42px;height:42px;border-radius:13px;font-size:20px;background:linear-gradient(#ffd54a,#ff9d00);box-shadow:0 3px 0 #b86400;flex:none}
 .ic:active,.big:active,.pow:active{transform:translateY(3px);box-shadow:none}
 .pair{display:flex;gap:7px}
+#streak{width:42px;height:42px;border-radius:13px;background:#1a0b78;box-shadow:inset 0 0 0 2px #6d4dff;text-align:center;font-size:15px;line-height:1.2;padding-top:3px}
+#streak b{display:block;font-size:12px;color:#ffe08a}
+#streak.hot{background:#c92a00;box-shadow:inset 0 0 0 2px #ffd21f}
 #mid{text-align:center;line-height:1.15;flex:1;min-width:0}
 #lvl{font-size:13px;font-weight:700;color:#ffe08a;white-space:nowrap}
 #score{font-size:25px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -28,7 +31,7 @@ canvas{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%)
 .pow.off{opacity:.5}
 #foot{text-align:center;padding:5px 6px 7px;background:#07063a;font-size:14px;line-height:1.35;font-weight:800}
 .own{color:#ffd21f}.by{color:#5fe3ff;font-weight:700}
-#toast{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:38px;font-weight:900;color:#ffe14a;text-shadow:0 3px 0 #b33a00,0 0 18px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:5}
+#toast{white-space:pre-line;position:absolute;left:0;right:0;top:44%;text-align:center;font-size:38px;font-weight:900;color:#ffe14a;text-shadow:0 3px 0 #b33a00,0 0 18px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:5}
 #toast.go{animation:t 1s ease-out}
 @keyframes t{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
 .ov{position:absolute;top:0;bottom:0;left:0;right:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:9;background:rgba(5,3,45,.72)}
@@ -58,7 +61,7 @@ canvas{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%)
   <div id="hud">
     <div class="pair"><button class="ic" id="menuBtn" aria-label="Menu">🏠</button><button class="ic" id="restartBtn" aria-label="Restart">🔄</button></div>
     <div id="mid"><div id="lvl"></div><div id="score">0</div></div>
-    <div class="pair"><button class="ic" id="soundBtn" aria-label="Sound">🔊</button></div>
+    <div class="pair"><div id="streak" aria-label="Hits in a row">🎯<b>0/10</b></div><button class="ic" id="soundBtn" aria-label="Sound">🔊</button></div>
   </div>
   <div id="bar"><div id="fill"></div></div>
   <div id="stage">
@@ -105,12 +108,16 @@ let grid = [], par = 0, bits = [], shot = null, shooter = BLUE, next = RED;
 let mode = 'levels', playing = false, over = false, aiming = false, aim = -Math.PI / 2;
 let score = 0, best = store.get('bubbleBest'), coins = store.get('bubbleCoins');
 let maxLevel = Math.max(1, store.get('bubbleLevel')), level = maxLevel;
-let total = 1, misses = 0, allMisses = 0, shots = 0, slide = 0, endTimer = 0, soundOn = true;
+let total = 1, misses = 0, allMisses = 0, shots = 0, slide = 0, moves = 0, streak = 0, endTimer = 0, soundOn = true;
 let board = document.createElement('canvas'), back = document.createElement('canvas'), dirty = true;
 
 // ---------- board ----------
 const POW = { fire: ['🔥', '#ff6a00', 200], bomb: ['💣', '#3b4252', 300], rainbow: ['🌈', '#ffffff', 150], bolt: ['⚡', '#2b2fff', 250] };
 const isSpecial = c => c in POW;
+const free = {}; for (const k in POW) free[k] = store.get('bubbleFree_' + k); // boosters won with 10 hits in a row
+const STREAK = 10, STREAK_POINTS = 1000;
+const isHard = n => n % 5 === 0;                       // every 5th level is hard
+const movesFor = n => (isHard(n) ? 80 : 50) + Math.min(20, Math.floor(n / 3)); // hard levels give more moves
 const shift = r => (r + par) & 1;
 const cellXY = (r, c) => ({ x: R + c * R * 2 + shift(r) * R, y: R + r * ROWH });
 const alive = () => { let n = 0; for (const row of grid) for (const v of row) if (v) n++; return n; };
@@ -158,15 +165,17 @@ const DESIGNS = [
   }
 ];
 function buildLevel(n) {
-  const rows = Math.min(13 + Math.floor(n / 4), 18), f = DESIGNS[(n - 1) % DESIGNS.length];
-  const p = PALS[Math.floor((n - 1) / DESIGNS.length + (n - 1)) % PALS.length], mix = n < 4 ? 0 : Math.min(.02 + n * .003, .16);
+  const rows = Math.min(13 + Math.floor(n / 4) + (isHard(n) ? 1 : 0), 18), f = DESIGNS[(n - 1) % DESIGNS.length];
+  const p = PALS[Math.floor((n - 1) / DESIGNS.length + (n - 1)) % PALS.length], hard = isHard(n);
+  const mix = hard ? Math.min(.24 + n * .002, .34) : n < 4 ? 0 : Math.min(.02 + n * .003, .16);
+  const extra = hard ? p.concat([BLUE, PURPLE, YELLOW, RED, GREEN, PINK].find(c => !p.includes(c))) : p; // a fifth color
   par = 0; grid = [];
   for (let r = 0; r < rows; r++) {
     const row = [];
     for (let c = 0; c < COLS; c++) {
       const q = cellXY(r, c), u = (q.x - W / 2) / (R * 2), v = (r - (rows - 1) / 2) * .87;
       let col = f(u, v, Math.hypot(u, v), Math.atan2(v, u), p, rows * .435);
-      if (Math.random() < mix) col = pickOne(p);
+      if (Math.random() < mix) col = pickOne(extra);
       row.push(col);
     }
     grid.push(row);
@@ -188,8 +197,10 @@ function start(m) {
   buildLevel(m === 'levels' ? level : 1 + Math.floor(Math.random() * DESIGNS.length));
   if (m === 'classic') grid.length = 9;
   score = misses = allMisses = shots = slide = 0; bits = []; shot = null; over = aiming = false; playing = true; aim = -Math.PI / 2;
+  moves = m === 'levels' ? movesFor(level) : 0; streak = 0;
   total = alive(); shooter = newColor(); next = newColor(); dirty = true;
   $('startOv').classList.remove('on'); $('endOv').classList.remove('on'); hud();
+  if (m === 'levels' && isHard(level)) toast('😈 HARD LEVEL\n' + moves + ' moves');
 }
 
 // ---------- shooting ----------
@@ -267,6 +278,11 @@ function land(s) {
   score += n * 10 + loose * 20; settle(n > 0);
 }
 function settle(good) {
+  streak = good ? streak + 1 : 0;
+  if (streak === STREAK) { // 10 hits in a row: points and a free booster to keep
+    streak = 0; score += STREAK_POINTS; const k = pickOne(Object.keys(POW)); free[k]++; store.set('bubbleFree_' + k, free[k]);
+    toast('🎯 10 IN A ROW!\n+' + STREAK_POINTS + '  ' + POW[k][0] + ' FREE'); beep(1040, .35); buzz([40, 40, 90]);
+  }
   if (score > best) { best = score; store.set('bubbleBest', best); }
   if (!good) {
     misses++; allMisses++;
@@ -277,13 +293,14 @@ function settle(good) {
   if (cs.length) { if (!isSpecial(shooter) && !cs.includes(shooter)) shooter = pickOne(cs); if (!isSpecial(next) && !cs.includes(next)) next = pickOne(cs); }
   hud();
   if (!alive()) return finish(true);
+  if (mode === 'levels' && moves <= 0) return finish(false, 'Out of Moves');
   if (R + lowest() * ROWH + R > LINE) finish(false);
 }
-function finish(won) {
+function finish(won, why) {
   over = true; aiming = false; const stars = !won ? 0 : allMisses <= 4 ? 3 : allMisses <= 10 ? 2 : 1;
   [...$('stars').children].forEach((e, i) => e.className = i < stars ? 'y' : '');
   $('stars').style.display = won ? '' : 'none';
-  $('endTitle').textContent = won ? 'Level ' + level + ' Complete! 🎉' : 'Game Over'; $('endScore').textContent = score;
+  $('endTitle').textContent = won ? 'Level ' + level + ' Complete! 🎉' : why || 'Game Over'; $('endScore').textContent = score;
   if (won) {
     coins += 50 * stars; store.set('bubbleCoins', coins); $('endTxt').textContent = '🪙 +' + 50 * stars + ' coins';
     if (level >= maxLevel) { maxLevel = level + 1; store.set('bubbleLevel', maxLevel); }
@@ -342,6 +359,10 @@ function draw(t) {
   put(ctx, SX, SY, shot ? next : shooter, 21);
   if (!shot) put(ctx, SX - 66, SY + 8, next, 14);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⇄ NEXT', SX - 66, SY + 38);
+  if (mode === 'levels') {
+    ctx.fillStyle = moves <= 10 ? '#ff7a4d' : '#ffe08a'; ctx.font = '900 27px sans-serif'; ctx.fillText(moves, SX + 72, SY + 17);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('MOVES', SX + 72, SY + 38);
+  }
   if (shot) put(ctx, shot.x, shot.y, shot.col, R);
 }
 function step() {
@@ -368,7 +389,7 @@ window.addEventListener('pointermove', e => { if (aiming) setAim(at(e)); });
 window.addEventListener('pointerup', e => {
   if (!aiming) return; aiming = false; if (shot || over || !playing) return;
   const p = at(e); if (p.y > SY + 6) return; // slide back down to cancel
-  shot = { x: SX, y: SY, dx: Math.cos(aim), dy: Math.sin(aim), col: shooter }; beep(520);
+  shot = { x: SX, y: SY, dx: Math.cos(aim), dy: Math.sin(aim), col: shooter }; if (mode === 'levels') moves--; beep(520);
 });
 window.addEventListener('pointercancel', () => { aiming = false; });
 
@@ -386,17 +407,19 @@ function buzz(p) { try { if (soundOn && navigator.vibrate) navigator.vibrate(p);
 function toast(s) { const e = $('toast'); e.textContent = s; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 function hud() {
   const n = alive();
-  $('lvl').textContent = mode === 'levels' ? 'Level ' + level + ' • ' + n + ' left' : 'Endless • Best ' + best; $('score').textContent = score;
+  $('lvl').textContent = mode === 'levels' ? 'Level ' + level + (isHard(level) ? ' 😈' : '') + ' • ' + n + ' left' : 'Endless • Best ' + best; $('score').textContent = score;
   $('fill').style.width = mode === 'levels' ? Math.max(0, 100 - n / total * 100) + '%' : '100%';
   $('coins').textContent = coins; $('best').textContent = best;
-  $('pickTxt').textContent = 'Level ' + level; $('prevBtn').disabled = level <= 1; $('nextBtn').disabled = level >= maxLevel;
-  for (const k in POW) $('p_' + k).classList.toggle('off', coins < POW[k][2]);
+  $('pickTxt').textContent = 'Level ' + level + (isHard(level) ? ' 😈' : ''); $('prevBtn').disabled = level <= 1; $('nextBtn').disabled = level >= maxLevel;
+  for (const k in POW) { const e = $('p_' + k); e.classList.toggle('off', !free[k] && coins < POW[k][2]); e.lastChild.textContent = free[k] ? 'FREE' + (free[k] > 1 ? ' ' + free[k] : '') : POW[k][2]; }
+  $('streak').lastChild.textContent = streak + '/' + STREAK; $('streak').className = streak >= 5 ? 'hot' : '';
 }
 function buy(kind) {
   const price = POW[kind][2];
   if (!playing || over || shot || shooter === kind) return;
-  if (coins < price) return toast('🪙 ' + coins + ' / ' + price);
-  coins -= price; store.set('bubbleCoins', coins); if (!isSpecial(shooter)) next = shooter; shooter = kind; beep(880); hud();
+  if (!free[kind] && coins < price) return toast('🪙 ' + coins + ' / ' + price);
+  if (free[kind]) { free[kind]--; store.set('bubbleFree_' + kind, free[kind]); } else { coins -= price; store.set('bubbleCoins', coins); }
+  if (!isSpecial(shooter)) next = shooter; shooter = kind; beep(880); hud();
 }
 const BONUS = [['dailyBtn', 'bonusDaily', 500, 1, '🎁 Daily'], ['weeklyBtn', 'bonusWeekly', 2000, 7, '📅 Weekly'], ['monthlyBtn', 'bonusMonthly', 10000, 30, '🏆 Monthly']];
 const wait = b => { const l = store.get(b[1]); return l ? Math.max(0, b[3] * 864e5 - (Date.now() - l)) : 0; };
@@ -410,7 +433,7 @@ $('prevBtn').onclick = () => { if (level > 1) { level--; peek(); } }; $('nextBtn
 $('menuBtn').onclick = $('homeBtn').onclick = menu; $('restartBtn').onclick = () => { if (playing) start(mode); };
 $('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
 for (const k in POW) $('p_' + k).onclick = () => buy(k);
-function peek() { mode = 'levels'; buildLevel(level); total = alive(); dirty = true; hud(); }
+function peek() { mode = 'levels'; moves = movesFor(level); streak = 0; buildLevel(level); total = alive(); dirty = true; hud(); }
 window.addEventListener('resize', fit); setInterval(bonuses, 60000);
 fit(); peek(); bonuses(); requestAnimationFrame(loop);
 </script>
