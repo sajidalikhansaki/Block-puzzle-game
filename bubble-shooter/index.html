@@ -11,7 +11,8 @@
     background: radial-gradient(ellipse at 50% 85%, #4a2a9e 0%, #241463 45%, #12083d 100%);
     min-height:100vh; touch-action:none; user-select:none; -webkit-user-select:none;
   }
-  .wrap { max-width:460px; margin:0 auto; padding:12px 12px 20px; }
+  .wrap { max-width:460px; margin:0 auto; padding:12px 12px 20px; width:100%; }
+  @media (max-width:380px) { .logo{font-size:25px} .score{font-size:36px} .best{font-size:15px} }
   .top { display:flex; justify-content:space-between; align-items:center; }
   .best { background:rgba(0,0,0,.3); border-radius:20px; padding:6px 16px 6px 10px;
     font-weight:700; color:#ffc93c; font-size:18px; }
@@ -93,6 +94,15 @@
   </div>
 </div>
 
+<div class="overlay show" id="startOverlay">
+  <div class="card">
+    <h1>🫧 Bubble Shooter</h1>
+    <p>Aim with your finger or mouse, release to shoot.<br>
+    Match 3 or more bubbles of the same color to pop them!</p>
+    <button class="btn" id="playBtn">▶ Play</button>
+    <p style="margin-top:16px;font-size:13px">Create by : <b style="color:#ffc93c">Sajidwebstudio.com</b></p>
+  </div>
+</div>
 <div class="overlay" id="levelOverlay">
   <div class="card">
     <h1 id="levelDoneTitle">Level Complete! 🎉</h1>
@@ -107,11 +117,13 @@ const COLS = 11, R = 20, ROWH = R * 1.74;
 const W = COLS * R * 2 + R, H = 560;
 const COLORS = ['#f44336','#ff9800','#ffeb3b','#4caf50','#2196f3','#e91e63','#9c27b0'];
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-cv.width = W; cv.height = H;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * DPR; cv.height = H * DPR;
+ctx.scale(DPR, DPR);
 const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
 let grid, score, best = +(localStorage.getItem('bubbleBest') || 0);
 let shooter, nextColor, shot = null, aim = -Math.PI / 2, soundOn = true, over = false, particles = [];
-let mode = 'classic';
+let mode = 'classic', started = false;
 let level = +(localStorage.getItem('bubbleLevel') || 1);
 let levelTotal = 0;
 
@@ -125,8 +137,9 @@ function neighbors(r, c) {
 }
 function randColor() {
   const present = [...new Set(grid.flat().filter(Boolean))];
-  const pool = present.length ? present : COLORS.slice(0, 5);
-  return pool[Math.floor(Math.random() * pool.length)];
+  if (present.length) return present[Math.floor(Math.random() * present.length)];
+  const n = mode === 'classic' ? Math.min(5 + Math.floor(score / 600), 7) : 5;
+  return COLORS[Math.floor(Math.random() * n)];
 }
 function newGame() {
   if (mode === 'levels') { setupLevel(); }
@@ -236,7 +249,7 @@ function render() {
     ctx.fillStyle = 'rgba(255,235,150,.95)';
     for (let i = 0; i < 26; i++) {
       x += dx * 17; y += dy * 17;
-      if (x < R || x > W - R) { dx = -dx; x += dx * 17; }
+      if (x < R) { x = 2 * R - x; dx = -dx; } else if (x > W - R) { x = 2 * (W - R) - x; dx = -dx; }
       if (y < R) break;
       if (i % 1 === 0) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, 7); ctx.fill(); }
       if (hitsBubble(x, y)) break;
@@ -375,17 +388,18 @@ function setAim(e) {
   render();
 }
 let aiming = false;
-cv.addEventListener('pointerdown', e => { aiming = true; setAim(e); e.preventDefault(); });
+cv.addEventListener('pointerdown', e => { if (!started || over) return; aiming = true; setAim(e); e.preventDefault(); });
 cv.addEventListener('pointermove', e => { if (aiming) { setAim(e); e.preventDefault(); } });
 window.addEventListener('pointerup', () => {
   if (!aiming) return;
   aiming = false;
-  if (shot || over) return;
+  if (shot || over || !started) return;
   shot = { x: W/2, y: H - 44, vx: Math.cos(aim) * 13, vy: Math.sin(aim) * 13, color: shooter };
   shooter = nextColor; nextColor = randColor();
   beep(560);
 });
 function loop() {
+  if (document.hidden) { requestAnimationFrame(loop); return; }
   if (shot) {
     shot.x += shot.vx; shot.y += shot.vy;
     if (shot.x < R || shot.x > W - R) { shot.vx = -shot.vx; shot.x = Math.max(R, Math.min(W - R, shot.x)); }
@@ -401,15 +415,20 @@ function loop() {
   render();
   requestAnimationFrame(loop);
 }
-document.getElementById('restartBtn').onclick = newGame;
-document.getElementById('classicBtn').onclick = () => { mode = 'classic'; newGame(); };
-document.getElementById('levelsBtn').onclick = () => { mode = 'levels'; newGame(); };
+document.getElementById('playBtn').onclick = () => {
+  started = true;
+  document.getElementById('startOverlay').classList.remove('show');
+  newGame();
+};
+document.getElementById('restartBtn').onclick = () => { started = true; newGame(); };
+document.getElementById('classicBtn').onclick = () => { mode = 'classic'; started = true; document.getElementById('startOverlay').classList.remove('show'); newGame(); };
+document.getElementById('levelsBtn').onclick = () => { mode = 'levels'; started = true; document.getElementById('startOverlay').classList.remove('show'); newGame(); };
 document.getElementById('nextLevelBtn').onclick = () => {
   level++;
   localStorage.setItem('bubbleLevel', level);
   newGame();
 };
-document.getElementById('againBtn').onclick = newGame;
+document.getElementById('againBtn').onclick = () => { started = true; newGame(); };
 document.getElementById('soundBtn').onclick = e => {
   soundOn = !soundOn;
   e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
