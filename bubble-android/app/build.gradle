@@ -1,0 +1,18 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.sajid.bubbleshooter'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.sajid.bubbleshooter"
+        minSdk 21
+        targetSdk 35
+        versionCode((project.findProperty('buildNumber') ?: '1').toInteger())
+        versionName "1.0"
+    }
+    // The app shows the same game file as the website, so there is only one copy to change.
+    sourceSets { main { assets.srcDirs = ['../../bubble-shooter'] } }
+    // Test key, so that a new test APK installs over the old one. Make a private key for the Play Store.
+    signingConfigs { debug { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+}

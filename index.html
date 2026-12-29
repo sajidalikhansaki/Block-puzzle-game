@@ -468,8 +468,9 @@ function moveDrag(e) {
   const p = pieces[drag.index];
   if (canPlace(p.shape, r, c)) {
     render({ color: p.color, cells: p.shape.map(([dr, dc]) => [r + dr, c + dc]) });
-  } else { if (mode === 'levels') setupLevel(); render(); }
+  } else render();
 }
+window.addEventListener('pointercancel', () => { if (drag) { drag = null; dragEl.style.display = 'none'; render(); } });
 window.addEventListener('pointermove', e => { if (drag) { moveDrag(e); e.preventDefault(); } }, { passive:false });
 window.addEventListener('pointerup', () => {
   if (!drag) return;

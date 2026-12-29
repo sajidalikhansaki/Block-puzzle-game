@@ -1,0 +1,26 @@
+# Builds the Bubble Shooter app after every change and puts the APK under "Releases".
+name: Build APK
+on:
+  push:
+    branches: [main]
+    paths: ['bubble-shooter/**', 'bubble-android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: gradle assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
+        working-directory: bubble-android
+      - run: cp bubble-android/app/build/outputs/apk/debug/app-debug.apk BubbleShooter.apk
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view bubble-shooter >/dev/null 2>&1 || gh release create bubble-shooter --title "Bubble Shooter (test APK)" --notes "Owner: Talha Ansari. Created by Sajidwebstudio.com"
+          gh release upload bubble-shooter BubbleShooter.apk --clobber
