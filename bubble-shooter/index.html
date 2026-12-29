@@ -72,7 +72,13 @@
     </div>
   </div>
   <div class="logo"><span>B</span><span>U</span><span>B</span><span>B</span><span>L</span><span>E</span> SHOOTER</div>
-  <div class="modes">
+  <div style="display:flex;gap:6px;justify-content:center;margin:4px 0;flex-wrap:wrap">
+  <span style="color:#ffcf3f;font-weight:800">🪙 <span id="coins">0</span></span>
+  <button class="mode-btn" id="dailyBtn" style="padding:5px 12px;font-size:13px">🎁 Daily +500</button>
+  <button class="mode-btn" id="weeklyBtn" style="padding:5px 12px;font-size:13px">📅 Weekly +2000</button>
+  <button class="mode-btn" id="monthlyBtn" style="padding:5px 12px;font-size:13px">🏆 Monthly +10000</button>
+</div>
+<div class="modes">
     <button class="mode-btn active" id="classicBtn">🎮 Classic</button>
     <button class="mode-btn" id="levelsBtn">🏁 Levels</button>
   </div>
@@ -135,7 +141,11 @@ function neighbors(r, c) {
   return d.map(([dr,dc]) => [r+dr, c+dc])
     .filter(([nr,nc]) => nr >= 0 && nc >= 0 && nc < colsInRow(nr) && grid[nr] && grid[nr][nc]);
 }
+let shotCount = 0;
 function randColor() {
+  shotCount++;
+  if (shotCount % 14 === 0) return 'bomb';
+  if (shotCount % 14 === 7) return 'fire';
   const present = [...new Set(grid.flat().filter(Boolean))];
   if (present.length) return present[Math.floor(Math.random() * present.length)];
   const n = mode === 'classic' ? Math.min(5 + Math.floor(score / 600), 7) : 5;
@@ -290,7 +300,37 @@ function hitsBubble(x, y) {
     }
   return false;
 }
+function dropFloating() {
+  const anchored = new Set(), q = [];
+  if (grid[0]) grid[0].forEach((cell, c) => { if (cell) { anchored.add('0,' + c); q.push([0, c]); } });
+  while (q.length) { const [r, c] = q.pop();
+    for (const [nr, nc] of neighbors(r, c))
+      if (grid[nr] && grid[nr][nc] && !anchored.has(nr + ',' + nc)) { anchored.add(nr + ',' + nc); q.push([nr, nc]); } }
+  let dropped = 0;
+  grid.forEach((row, r) => row.forEach((cell, c) => {
+    if (cell && !anchored.has(r + ',' + c)) { row[c] = null; dropped++; }
+  }));
+  score += dropped * 20;
+  return dropped;
+}
 function snapAndResolve(x, y, color) {
+  if (color === 'bomb' || color === 'fire') {
+    let removed = 0;
+    grid.forEach((row, r) => row.forEach((cell, c) => {
+      if (!cell) return;
+      const p = cellXY(r, c);
+      const hit = color === 'bomb' ? Math.hypot(p.x - x, p.y - y) < R * 5.2
+                                   : Math.abs(p.x - x) < R * 1.6 && p.y < y + R;
+      if (hit) { particles.push({x:p.x,y:p.y,color:cell,vx:(Math.random()-.5)*6,vy:-Math.random()*4,life:24}); row[c] = null; removed++; }
+    }));
+    score += removed * 15;
+    popup = { text: color === 'bomb' ? '💣 BOOM! +' + removed * 15 : '🔥 FIRE! +' + removed * 15, t: 55 };
+    beep(color === 'bomb' ? 120 : 300);
+    if (navigator.vibrate) navigator.vibrate(120);
+    dropFloating();
+    finishResolve();
+    return;
+  }
   let r = Math.max(0, Math.round((y - R) / ROWH));
   ensureRows(r + 1);
   let c = Math.round((x - R - (r % 2) * R) / (R * 2));
@@ -343,11 +383,14 @@ function snapAndResolve(x, y, color) {
   if (score > best) { best = score; localStorage.setItem('bubbleBest', best); }
   scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
   // win / lose
+  finishResolve();
+}
+function finishResolve() {
   // if a color is finished on the board, shooter/next auto-change to a remaining color
   const present = [...new Set(grid.flat().filter(Boolean))];
   if (present.length) {
-    if (!present.includes(shooter)) shooter = present[Math.floor(Math.random() * present.length)];
-    if (!present.includes(nextColor)) nextColor = present[Math.floor(Math.random() * present.length)];
+    if (shooter !== 'bomb' && shooter !== 'fire' && !present.includes(shooter)) shooter = present[Math.floor(Math.random() * present.length)];
+    if (nextColor !== 'bomb' && nextColor !== 'fire' && !present.includes(nextColor)) nextColor = present[Math.floor(Math.random() * present.length)];
   }
   updateLevelBar();
   if (!grid.flat().some(Boolean)) {
