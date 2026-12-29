@@ -14,5 +14,9 @@ android {
     // The app shows the same game file as the website, so there is only one copy to change.
     sourceSets { main { assets.srcDirs = ['../../bubble-shooter'] } }
     // Test key, so that a new test APK installs over the old one. Make a private key for the Play Store.
-    signingConfigs { debug { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+    signingConfigs { test { storeFile file('test.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'; enableV1Signing true; enableV2Signing true; enableV3Signing true } }
+    // A release build: many phones refuse apps that are marked as "debuggable".
+    buildTypes { release { debuggable false; minifyEnabled false; signingConfig signingConfigs.test } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
