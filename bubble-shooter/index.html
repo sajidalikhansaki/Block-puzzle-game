@@ -341,6 +341,12 @@ function snapAndResolve(x, y, color) {
   if (score > best) { best = score; localStorage.setItem('bubbleBest', best); }
   scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
   // win / lose
+  // if a color is finished on the board, shooter/next auto-change to a remaining color
+  const present = [...new Set(grid.flat().filter(Boolean))];
+  if (present.length) {
+    if (!present.includes(shooter)) shooter = present[Math.floor(Math.random() * present.length)];
+    if (!present.includes(nextColor)) nextColor = present[Math.floor(Math.random() * present.length)];
+  }
   updateLevelBar();
   if (!grid.flat().some(Boolean)) {
     if (mode === 'levels') {
