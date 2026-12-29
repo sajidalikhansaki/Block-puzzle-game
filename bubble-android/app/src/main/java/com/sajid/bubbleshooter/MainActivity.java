@@ -1,10 +1,13 @@
 package com.sajid.bubbleshooter;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
@@ -24,6 +27,15 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);      // saves level, best score and coins
         s.setTextZoom(100);                // a large system font must not break the layout
         s.setMediaPlaybackRequiresUserGesture(false);
+
+        web.setWebViewClient(new WebViewClient() { // the privacy policy opens in the phone's browser
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                if (!url.startsWith("https://")) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* no browser */ }
+                return true;
+            }
+        });
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(7, 6, 58));

@@ -43,17 +43,45 @@ canvas{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%)
 .card p{margin:9px 0;font-size:15px;color:#dcd6ff}
 .big{display:block;width:100%;padding:13px;margin-top:11px;border-radius:18px;font-size:20px;font-weight:900;background:linear-gradient(#ffd54a,#ff9500);color:#4a1f00;box-shadow:0 4px 0 #b86400}
 .big.alt{background:linear-gradient(#ff6a3d,#e5310b);color:#fff;box-shadow:0 4px 0 #8f1b02}
-#pick{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:13px;font-size:19px;font-weight:800}
-#pick .ic[disabled]{opacity:.35}
-#bon{display:flex;gap:7px;margin-top:15px}
-#bon button{flex:1;min-width:0;padding:8px 2px;border-radius:14px;background:#1a0b78;font-size:13px;font-weight:700;line-height:1.45;box-shadow:inset 0 0 0 2px #6d4dff}
-#bon b{color:#ffe08a}
-#bon .wait{opacity:.6}
+.home{position:absolute;top:0;bottom:0;left:0;right:0;z-index:9;display:none;flex-direction:column;color:#2c1b66;background:linear-gradient(#3fa2f4,#7fd2ff 55%,#c5efff)}
+.home.on{display:flex}
+#top{display:flex;gap:8px;align-items:center;padding:10px 12px 6px}
+.chip{background:#fff;border-radius:22px;padding:8px 14px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(30,60,140,.22);white-space:nowrap}
+.chip:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tab{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 14px 12px;display:none}
+.tab.on{display:block}
+.logo{text-align:center;font-size:45px;line-height:.95;font-weight:900;color:#fff;margin:4px 0 12px;text-shadow:0 2px 0 #ff5a1f,0 5px 0 #b32a00,0 9px 14px rgba(0,30,90,.35)}
+.logo i{font-style:normal;color:#ffe14a}
+#playBtn{display:block;margin:0 auto;min-width:200px;padding:11px 26px 13px;border-radius:26px;color:#fff;font-size:31px;font-weight:900;line-height:1.05;background:linear-gradient(#5fe07c,#1fae4b);box-shadow:0 6px 0 #11803a,0 12px 18px rgba(0,40,90,.25);text-shadow:0 2px 0 rgba(0,70,20,.5)}
+#playBtn small{display:block;font-size:15px}
+#playBtn:active,.tile:active,.node:active{transform:translateY(3px)}
+.tiles{display:flex;gap:8px;margin:17px 0 12px}
+.tile{flex:1;min-width:0;background:#fff;border-radius:18px;padding:9px 2px 8px;font-size:13px;font-weight:800;line-height:1.35;color:#2c1b66;box-shadow:0 4px 0 rgba(30,60,140,.22);position:relative}
+.tile span{display:block;font-size:27px;line-height:1.15}.tile b{color:#d65a00}
+.tile.ready:after{content:'!';position:absolute;top:-6px;right:-3px;width:21px;height:21px;border-radius:50%;background:#ff2d55;color:#fff;line-height:21px;text-align:center}
+.tile.wait{opacity:.72}
+.white{background:#fff;border-radius:20px;box-shadow:0 4px 0 rgba(30,60,140,.22);padding:12px 14px;margin-bottom:12px}
+#stats{display:flex;text-align:center;font-size:13px;font-weight:700;color:#6a4fb0}#stats div{flex:1}#stats b{display:block;font-size:23px;color:#2c1b66}
+#map{position:relative}
+.node{position:absolute;width:62px;height:62px;margin-left:-31px;border-radius:50%;border:4px solid #fff;color:#fff;font-size:22px;font-weight:900;line-height:1;background:linear-gradient(#ffc93c,#ff8a00);box-shadow:0 5px 0 rgba(120,60,0,.55)}
+.node small{position:absolute;left:-14px;right:-14px;bottom:-21px;font-size:13px;letter-spacing:-1px}
+.node u{position:absolute;right:-13px;top:-11px;text-decoration:none;font-size:24px}
+.node.cur{background:linear-gradient(#5fe07c,#1fae4b);box-shadow:0 5px 0 #11803a,0 0 0 8px rgba(255,255,255,.45)}
+.node.lock{background:linear-gradient(#c3bfd9,#8f8ab0);box-shadow:0 5px 0 #6b6690}
+.dot{position:absolute;width:11px;height:11px;margin:-5px;border-radius:50%;background:rgba(255,255,255,.85)}
+.tab h3{font-size:23px;margin:6px 0 10px;color:#fff;text-shadow:0 2px 0 rgba(0,40,110,.4)}
+.shop{display:flex;align-items:center;gap:12px}.shop>span{font-size:34px}.shop p{flex:1;font-size:14px;line-height:1.35}.shop p b{font-size:17px}
+.shop button{padding:10px 13px;border-radius:14px;font-weight:900;color:#fff;background:linear-gradient(#5fe07c,#1fae4b);box-shadow:0 4px 0 #11803a}.shop button[disabled]{background:#b9b6cc;box-shadow:0 4px 0 #8f8ab0}
+.white li{margin:7px 0 7px 18px;font-size:15px;line-height:1.4}
+.wide{display:block;width:100%;text-align:center;text-decoration:none;font-size:17px;font-weight:800;color:#2c1b66}
+#nav{display:flex;background:#fff;padding:5px 6px;border-radius:20px 20px 0 0;box-shadow:0 -3px 12px rgba(0,40,110,.2)}
+#nav button{flex:1;background:none;border-radius:15px;padding:5px 0;font-size:13px;font-weight:800;color:#6a4fb0}#nav button span{display:block;font-size:25px;line-height:1.2}
+#nav button.on{background:#ffe9f1;color:#e8336d}
+#hcred{text-align:center;font-size:13px;font-weight:800;line-height:1.35;padding:4px;background:#23109a}
 .sc{font-size:46px;font-weight:900;color:#ffd21f}
 #stars{font-size:36px;letter-spacing:4px}
 #stars span{opacity:.22}#stars span.y{opacity:1}
-.cred{margin-top:15px;font-size:15px;font-weight:800;line-height:1.5}
-@media (max-height:600px){.card{padding:14px}.card h1{font-size:28px}.big{padding:10px;margin-top:8px}.cred{margin-top:9px}}
+@media (max-height:600px){.card{padding:14px}.logo{font-size:34px;margin-bottom:8px}.tiles{margin:13px 0 9px}}
 </style>
 </head>
 <body>
@@ -76,15 +104,27 @@ canvas{display:block;position:absolute;left:50%;top:0;transform:translateX(-50%)
   </div>
   <div id="foot"><div class="own">👑 Owner: Talha Ansari</div><div class="by">Created by Sajidwebstudio.com</div></div>
 
-  <div class="ov on" id="startOv"><div class="card">
-    <h1>BUBBLE<br><i>SHOOTER</i></h1>
-    <div id="pick"><button class="ic" id="prevBtn" aria-label="Previous level">◀</button><span id="pickTxt">Level 1</span><button class="ic" id="nextBtn" aria-label="Next level">▶</button></div>
-    <button class="big" id="playBtn">▶ PLAY</button>
-    <button class="big alt" id="classicBtn">♾️ ENDLESS</button>
-    <p>🪙 <b id="coins">0</b> coins &nbsp;•&nbsp; 🏆 Best <b id="best">0</b></p>
-    <div id="bon"><button id="dailyBtn"></button><button id="weeklyBtn"></button><button id="monthlyBtn"></button></div>
-    <div class="cred"><div class="own">👑 Owner: Talha Ansari</div><div class="by">Created by Sajidwebstudio.com</div></div>
-  </div></div>
+  <div class="home on" id="startOv">
+    <div id="top"><div class="chip">👑 Level <span id="hLevel">1</span></div><div class="chip">🪙 <span id="coins">0</span></div></div>
+    <div class="tab on" id="tHome">
+      <h1 class="logo">Bubble<br><i>Shooter</i></h1>
+      <button id="playBtn">PLAY<small id="playTxt">Level 1</small></button>
+      <div class="tiles"><button class="tile" id="dailyBtn"></button><button class="tile" id="weeklyBtn"></button><button class="tile" id="monthlyBtn"></button><button class="tile" id="classicBtn"><span>♾️</span>Endless<br><b>Play</b></button></div>
+      <div class="white" id="stats"><div><b id="sStars">0</b>⭐ stars</div><div><b id="sWon">0</b>levels won</div><div><b id="best">0</b>best score</div></div>
+      <div id="map"></div>
+    </div>
+    <div class="tab" id="tShop"><h3>🛍️ Shop</h3><div id="shop"></div></div>
+    <div class="tab" id="tMore"><h3>⚙️ More</h3>
+      <button class="white wide" id="soundBtn2"></button>
+      <div class="white"><b>How to play</b><ul>
+        <li>Slide your finger to aim, lift it to shoot. Match 3 or more.</li><li>Tap NEXT to swap the two bubbles.</li>
+        <li>🎯 10 hits in a row: +1000 points and a free booster.</li><li>🔥 A rocket burns everything on its line, up to the top.</li>
+        <li>⏳ Timer level: the bubbles sink slowly, clear them in time.</li><li>⏬ Sinking level: every shot brings the bubbles down a little.</li><li>😈 Every 10th level is hard and gives more moves.</li></ul></div>
+      <a class="white wide" href="https://www.sajidwebstudio.com/bubbleshooter-privacy.html" target="_blank" rel="noopener">🔒 Privacy Policy</a>
+    </div>
+    <div id="hcred"><span class="own">👑 Owner: Talha Ansari</span><br><span class="by">Created by Sajidwebstudio.com</span></div>
+    <div id="nav"><button data-t="tHome" class="on"><span>🏠</span>Home</button><button data-t="tShop"><span>🛍️</span>Shop</button><button data-t="tMore"><span>⚙️</span>More</button></div>
+  </div>
 
   <div class="ov" id="endOv"><div class="card">
     <h2 id="endTitle"></h2><div id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
@@ -99,7 +139,7 @@ const store = { // the game still works where the phone blocks saving
   get(k) { try { return +localStorage.getItem(k) || 0; } catch (e) { return 0; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
-const COLS = 19, R = 12, ROWH = R * 1.74, W = COLS * R * 2 + R, SPEED = 28, HIT = R * 1.75;
+const COLS = 16, R = 12, ROWH = R * 1.74, W = COLS * R * 2 + R, SPEED = 18, ROCKET = 10, HIT = R * 1.75;
 const BLUE = '#0f6bff', PURPLE = '#a31bff', YELLOW = '#ffc20e', RED = '#ff4315', GREEN = '#19c24a', PINK = '#ff5fb7';
 const PALS = [[RED, YELLOW, BLUE, PURPLE], [PINK, YELLOW, PURPLE, BLUE], [GREEN, YELLOW, BLUE, RED], [YELLOW, RED, PURPLE, GREEN], [PURPLE, PINK, YELLOW, BLUE], [BLUE, YELLOW, RED, GREEN]];
 const cv = $('cv'), ctx = cv.getContext('2d');
@@ -116,10 +156,13 @@ const POW = { fire: ['🔥', '#ff6a00', 200], bomb: ['💣', '#3b4252', 300], ra
 const isSpecial = c => c in POW;
 const free = {}; for (const k in POW) free[k] = store.get('bubbleFree_' + k); // boosters won with 10 hits in a row
 const STREAK = 10, STREAK_POINTS = 1000;
-const isHard = n => n % 5 === 0;                       // every 5th level is hard
+const kindOf = n => ({ 0: 'hard', 4: 'time', 7: 'sink' })[n % 10] || 'normal'; // every 10th is hard, 4 14 24.. timer, 7 17 27.. sinking
+const ICON = { hard: '😈', time: '⏳', sink: '⏬', normal: '' }, isHard = n => kindOf(n) === 'hard';
 const movesFor = n => (isHard(n) ? 80 : 50) + Math.min(20, Math.floor(n / 3)); // hard levels give more moves
+const timeFor = n => Math.max(65, 95 - Math.floor(n / 10) * 5), SINK_SHOTS = 36;
+let kind = 'normal', dropY = 0, sinkTo = 0, sinkStep = 0, timeLeft = 0; // dropY: how far the ceiling has come down
 const shift = r => (r + par) & 1;
-const cellXY = (r, c) => ({ x: R + c * R * 2 + shift(r) * R, y: R + r * ROWH });
+const cellXY = (r, c) => ({ x: R + c * R * 2 + shift(r) * R, y: R + dropY + r * ROWH });
 const alive = () => { let n = 0; for (const row of grid) for (const v of row) if (v) n++; return n; };
 const colors = () => [...new Set([].concat(...grid).filter(Boolean))];
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
@@ -165,7 +208,7 @@ const DESIGNS = [
   }
 ];
 function buildLevel(n) {
-  const rows = Math.min(13 + Math.floor(n / 4) + (isHard(n) ? 1 : 0), 18), f = DESIGNS[(n - 1) % DESIGNS.length];
+  const rows = Math.min(13 + Math.floor(n / 4) + (isHard(n) ? 1 : 0), 18, Math.max(9, Math.floor((LINE - 110) / ROWH))), f = DESIGNS[(n - 1) % DESIGNS.length];
   const p = PALS[Math.floor((n - 1) / DESIGNS.length + (n - 1)) % PALS.length], hard = isHard(n);
   const mix = hard ? Math.min(.24 + n * .002, .34) : n < 4 ? 0 : Math.min(.02 + n * .003, .16);
   const extra = hard ? p.concat([BLUE, PURPLE, YELLOW, RED, GREEN, PINK].find(c => !p.includes(c))) : p; // a fifth color
@@ -197,15 +240,19 @@ function start(m) {
   buildLevel(m === 'levels' ? level : 1 + Math.floor(Math.random() * DESIGNS.length));
   if (m === 'classic') grid.length = 9;
   score = misses = allMisses = shots = slide = 0; bits = []; shot = null; over = aiming = false; playing = true; aim = -Math.PI / 2;
-  moves = m === 'levels' ? movesFor(level) : 0; streak = 0;
+  kind = m === 'levels' ? kindOf(level) : 'normal'; moves = m === 'levels' && kind !== 'time' && kind !== 'sink' ? movesFor(level) : 0; streak = 0;
+  dropY = 0; const gap = LINE - R * 2 - lowest() * ROWH; sinkTo = kind === 'time' || kind === 'sink' ? 0 : -1;
+  timeLeft = kind === 'time' ? timeFor(level) : 0; sinkStep = kind === 'time' ? gap / (timeLeft * 62.5) : gap / SINK_SHOTS;
   total = alive(); shooter = newColor(); next = newColor(); dirty = true;
   $('startOv').classList.remove('on'); $('endOv').classList.remove('on'); hud();
-  if (m === 'levels' && isHard(level)) toast('😈 HARD LEVEL\n' + moves + ' moves');
+  if (kind === 'hard') toast('😈 HARD LEVEL\n' + moves + ' moves');
+  if (kind === 'time') toast('⏳ TIMER LEVEL\n' + timeLeft + ' seconds');
+  if (kind === 'sink') toast('⏬ SINKING LEVEL');
 }
 
 // ---------- shooting ----------
 function touches(x, y) {
-  const r0 = Math.round((y - R) / ROWH);
+  const r0 = Math.round((y - R - dropY) / ROWH);
   for (let r = Math.max(0, r0 - 1); r <= r0 + 1; r++) {
     if (!grid[r]) continue;
     const c0 = Math.round((x - R - shift(r) * R) / (R * 2));
@@ -220,13 +267,32 @@ function advance(s, d) { // moves s by d with wall bounces; true when it lands
   for (let left = d; left > 0; left -= 5) {
     const k = Math.min(5, left); s.x += s.dx * k; s.y += s.dy * k;
     if (s.x < R) { s.x = 2 * R - s.x; s.dx = -s.dx; } else if (s.x > W - R) { s.x = 2 * (W - R) - s.x; s.dx = -s.dx; }
-    if (s.y <= R) { s.y = R; return true; }
+    if (s.y <= R + dropY) { s.y = R + dropY; return true; }
     if (touches(s.x, s.y)) return true;
   }
   return false;
 }
+function flyRocket(s) { // goes on through the bubbles and burns every one on its line, up to the ceiling
+  s.x += s.dx * ROCKET; s.y += s.dy * ROCKET;
+  if (s.x < R || s.x > W - R) { if (s.turns++ > 1) return true; s.x = Math.max(R, Math.min(W - R, s.x)); s.dx = -s.dx; }
+  grid.forEach((row, r) => row.forEach((v, c) => { if (v) { const q = cellXY(r, c); if (Math.hypot(q.x - s.x, q.y - s.y) < R * 2.3) { pop(r, c); s.hits++; } } }));
+  for (let i = 0; i < 3; i++) smoke.push({ x: s.x - s.dx * 20 + (Math.random() - .5) * 9, y: s.y - s.dy * 20 + (Math.random() - .5) * 9, s: 7 + Math.random() * 6, l: 1 });
+  return s.y <= dropY + R * .5;
+}
+let smoke = [];
+function drawRocket(s) {
+  ctx.globalCompositeOperation = 'lighter';
+  for (const f of smoke) { ctx.fillStyle = 'rgba(255,' + Math.round(60 + 170 * f.l) + ',20,' + (f.l * .55) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, 7); ctx.fill(); }
+  ctx.globalCompositeOperation = 'source-over'; if (!s || !s.rocket) return;
+  ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.dy, s.dx) + Math.PI / 2); ctx.scale(1.25, 1.25);
+  const shape = (col, p) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 4) ctx.quadraticCurveTo(p[i], p[i + 1], p[i + 2], p[i + 3]); ctx.fill(); };
+  const k = 24 + Math.random() * 12; shape('#ff6a00', [-6, 13, -7, 20, 0, k + 8, 7, 20, 6, 13]); shape('#ffe14a', [-3, 13, -4, 18, 0, k, 4, 18, 3, 13]);
+  shape('#d92500', [-6, 4, -14, 8, -12, 17, -8, 14, -5, 13]); shape('#d92500', [6, 4, 14, 8, 12, 17, 8, 14, 5, 13]);
+  shape('#ffffff', [0, -20, 11, -8, 6, 13, 0, 15, -6, 13, -11, -8, 0, -20]); shape('#ff4315', [0, -20, 5, -15, 7, -8, 0, -6, -7, -8, -5, -15, 0, -20]);
+  ctx.fillStyle = '#1489ff'; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, 7); ctx.fill(); ctx.restore();
+}
 function landing(x, y) {
-  const r0 = Math.max(0, Math.round((y - R) / ROWH)); rowsUpTo(r0 + 2);
+  const r0 = Math.max(0, Math.round((y - R - dropY) / ROWH)); rowsUpTo(r0 + 2);
   let hit = null, bd = 1e9;
   for (let r = Math.max(0, r0 - 2); r <= r0 + 1; r++) for (let c = 0; c < COLS; c++) {
     if (grid[r][c] || (r > 0 && !around(r, c).length)) continue;
@@ -258,6 +324,7 @@ function land(s) {
       if (!v) return; const q = cellXY(r, c);
       if (s.col === 'bomb' ? Math.hypot(q.x - s.x, q.y - s.y) < R * 6.5 : s.col === 'fire' ? Math.abs(q.x - s.x) < R * 2.1 : r === line || r === line - 1) { pop(r, c); n++; }
     }));
+    if (s.rocket) n = s.hits;
     loose = dropLoose(); beep(120, .3); buzz(90); toast({ bomb: '💣 BOOM!', fire: '🔥 FIRE!', bolt: '⚡ ZAP!' }[s.col]);
   } else {
     const cell = landing(s.x, s.y); if (!cell) return settle(false);
@@ -277,6 +344,7 @@ function land(s) {
   }
   score += n * 10 + loose * 20; settle(n > 0);
 }
+const tooLow = () => R * 2 + dropY + lowest() * ROWH > LINE + 1;
 function settle(good) {
   streak = good ? streak + 1 : 0;
   if (streak === STREAK) { // 10 hits in a row: points and a free booster to keep
@@ -286,15 +354,15 @@ function settle(good) {
   if (score > best) { best = score; store.set('bubbleBest', best); }
   if (!good) {
     misses++; allMisses++;
-    if (misses >= (mode === 'classic' ? 5 : Math.max(6, 10 - Math.floor(level / 6)))) { misses = 0; pushRow(); }
+    if (kind !== 'time' && kind !== 'sink' && misses >= (mode === 'classic' ? 5 : Math.max(6, 10 - Math.floor(level / 6)))) { misses = 0; pushRow(); }
   }
   if (mode === 'classic') while (lowest() < 6) { pushRow(); }
   const cs = colors();
   if (cs.length) { if (!isSpecial(shooter) && !cs.includes(shooter)) shooter = pickOne(cs); if (!isSpecial(next) && !cs.includes(next)) next = pickOne(cs); }
   hud();
   if (!alive()) return finish(true);
-  if (mode === 'levels' && moves <= 0) return finish(false, 'Out of Moves');
-  if (R + lowest() * ROWH + R > LINE) finish(false);
+  if (mode === 'levels' && (kind === 'normal' || kind === 'hard') && moves <= 0) return finish(false, 'Out of Moves');
+  if (tooLow()) finish(false);
 }
 function finish(won, why) {
   over = true; aiming = false; const stars = !won ? 0 : allMisses <= 4 ? 3 : allMisses <= 10 ? 2 : 1;
@@ -302,6 +370,7 @@ function finish(won, why) {
   $('stars').style.display = won ? '' : 'none';
   $('endTitle').textContent = won ? 'Level ' + level + ' Complete! 🎉' : why || 'Game Over'; $('endScore').textContent = score;
   if (won) {
+    if (stars > store.get('bubbleStar_' + level)) store.set('bubbleStar_' + level, stars);
     coins += 50 * stars; store.set('bubbleCoins', coins); $('endTxt').textContent = '🪙 +' + 50 * stars + ' coins';
     if (level >= maxLevel) { maxLevel = level + 1; store.set('bubbleLevel', maxLevel); }
     $('goBtn').textContent = 'NEXT LEVEL ▶'; $('goBtn').onclick = () => { level++; start('levels'); };
@@ -331,7 +400,7 @@ function ball(col) { // each bubble is painted once and then copied, so slow pho
 const put = (g, x, y, col, s) => g.drawImage(ball(col), x - s, y - s, s * 2, s * 2);
 function fit() {
   const st = $('stage'), w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
-  H = Math.max(520, W * h / w); K = Math.min(window.devicePixelRatio || 1, 2.5) * h / H;
+  H = Math.max(470, W * h / w); K = Math.min(window.devicePixelRatio || 1, 2.5) * h / H;
   SY = H - 52; LINE = H - 104;
   cv.style.height = h + 'px'; cv.style.width = W * h / H + 'px';
   for (const k of [cv, board, back]) { k.width = Math.round(W * K); k.height = Math.round(H * K); }
@@ -343,16 +412,21 @@ function fit() {
 }
 function drawBoard() {
   const g = board.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, board.width, board.height); g.setTransform(K, 0, 0, K, 0, 0);
-  grid.forEach((row, r) => row.forEach((v, c) => { if (v) { const q = cellXY(r, c); put(g, q.x, q.y, v, R * 1.02); } })); dirty = false;
+  grid.forEach((row, r) => row.forEach((v, c) => { if (v) { const q = cellXY(r, c); put(g, q.x, q.y - dropY, v, R * 1.02); } })); dirty = false;
 }
+function through(s) { s.x += s.dx * 20; s.y += s.dy * 20; if (s.x < R || s.x > W - R) { s.t = (s.t || 0) + 1; s.x = Math.max(R, Math.min(W - R, s.x)); s.dx = -s.dx; } return s.t > 2 || s.y <= dropY + R; }
 function draw(t) {
   if (dirty) drawBoard();
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(board, 0, Math.round(-slide * K)); ctx.setTransform(K, 0, 0, K, 0, 0);
-  if (lowest() * ROWH > LINE - 120) { ctx.strokeStyle = 'rgba(255,90,60,.8)'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(0, LINE); ctx.lineTo(W, LINE); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(back, 0, 0); ctx.drawImage(board, 0, Math.round((dropY - slide) * K)); ctx.setTransform(K, 0, 0, K, 0, 0);
+  if (dropY > .5) { // the ceiling that comes down
+    const q = ctx.createLinearGradient(0, dropY - 14, 0, dropY); q.addColorStop(0, '#5b38ff'); q.addColorStop(.5, '#a48bff'); q.addColorStop(1, '#3413c9');
+    ctx.fillStyle = '#1d0f86'; ctx.fillRect(0, 0, W, dropY); ctx.fillStyle = q; ctx.fillRect(0, Math.max(0, dropY - 14), W, Math.min(14, dropY));
+  }
+  if (dropY + lowest() * ROWH > LINE - 120 || kind === 'time' || kind === 'sink') { ctx.strokeStyle = 'rgba(255,90,60,.8)'; ctx.lineWidth = 2; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(0, LINE); ctx.lineTo(W, LINE); ctx.stroke(); ctx.setLineDash([]); }
   for (const b of bits) put(ctx, b.x, b.y, b.col, b.s);
   if (playing && !shot && !over) { // the dots follow the real path of the shot
     const s = { x: SX, y: SY, dx: Math.cos(aim), dy: Math.sin(aim) }; ctx.fillStyle = isSpecial(shooter) ? '#fff' : shade(shooter, .55);
-    for (let i = 0; i < 70; i++) { const end = advance(s, 20); if (end) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, R - 1, 0, 7); ctx.stroke(); break; } if (i) { ctx.beginPath(); ctx.arc(s.x, s.y, 3.6, 0, 7); ctx.fill(); } }
+    for (let i = 0; i < 70; i++) { const end = shooter === 'fire' ? through(s) : advance(s, 20); if (end) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, R - 1, 0, 7); ctx.stroke(); break; } if (i) { ctx.beginPath(); ctx.arc(s.x, s.y, 3.6, 0, 7); ctx.fill(); } }
   }
   const pulse = 40 + Math.sin(t / 260) * 4, q = ctx.createRadialGradient(SX, SY, 8, SX, SY, pulse);
   q.addColorStop(0, 'rgba(255,240,120,1)'); q.addColorStop(.6, 'rgba(255,214,40,.55)'); q.addColorStop(1, 'rgba(255,214,40,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(SX, SY, pulse, 0, 7); ctx.fill();
@@ -360,15 +434,22 @@ function draw(t) {
   if (!shot) put(ctx, SX - 66, SY + 8, next, 14);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⇄ NEXT', SX - 66, SY + 38);
   if (mode === 'levels') {
-    ctx.fillStyle = moves <= 10 ? '#ff7a4d' : '#ffe08a'; ctx.font = '900 27px sans-serif'; ctx.fillText(moves, SX + 72, SY + 17);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('MOVES', SX + 72, SY + 38);
+    const low = kind === 'time' ? timeLeft <= 15 : kind !== 'sink' && moves <= 10, sec = Math.ceil(timeLeft);
+    ctx.fillStyle = low ? '#ff7a4d' : '#ffe08a'; ctx.font = '900 27px sans-serif'; ctx.fillText(kind === 'time' ? Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2) : kind === 'sink' ? '⏬' : moves, SX + 72, SY + 17);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(kind === 'time' ? 'TIME' : kind === 'sink' ? 'SINKING' : 'MOVES', SX + 72, SY + 38);
   }
-  if (shot) put(ctx, shot.x, shot.y, shot.col, R);
+  if (shot && !shot.rocket) put(ctx, shot.x, shot.y, shot.col, R);
+  if (smoke.length || shot) drawRocket(shot);
 }
 function step() {
   if (slide > 0) slide = Math.max(0, slide - 2);
-  if (shot && advance(shot, SPEED)) { const s = shot; shot = null; shooter = next; next = newColor(); land(s); }
+  if (kind === 'time' && playing && !over) {
+    timeLeft -= .016; sinkTo += sinkStep; if (tooLow()) finish(false); else if (timeLeft <= 0) { timeLeft = 0; finish(false, "Time's Up!"); }
+  }
+  if (sinkTo > dropY) dropY = Math.min(sinkTo, dropY + 1);
+  if (shot && shot.rocket ? flyRocket(shot) : shot && advance(shot, SPEED)) { const s = shot; shot = null; shooter = next; next = newColor(); land(s); }
   for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .55; if (!b.fall) b.s *= .91; }
+  for (const f of smoke) f.l -= .045; if (smoke.length) smoke = smoke.filter(f => f.l > 0);
   if (bits.length) bits = bits.filter(b => b.y < H + 20 && b.s > 1.5);
 }
 let last = 0, acc = 0;
@@ -389,7 +470,7 @@ window.addEventListener('pointermove', e => { if (aiming) setAim(at(e)); });
 window.addEventListener('pointerup', e => {
   if (!aiming) return; aiming = false; if (shot || over || !playing) return;
   const p = at(e); if (p.y > SY + 6) return; // slide back down to cancel
-  shot = { x: SX, y: SY, dx: Math.cos(aim), dy: Math.sin(aim), col: shooter }; if (mode === 'levels') moves--; beep(520);
+  shot = { x: SX, y: SY, dx: Math.cos(aim), dy: Math.sin(aim), col: shooter }; if (mode === 'levels') { if (kind === 'sink') sinkTo += sinkStep; else if (kind !== 'time') moves--; } if (shooter === 'fire') { shot.rocket = true; shot.hits = 0; shot.turns = 0; beep(180, .5); } else beep(520);
 });
 window.addEventListener('pointercancel', () => { aiming = false; });
 
@@ -407,10 +488,9 @@ function buzz(p) { try { if (soundOn && navigator.vibrate) navigator.vibrate(p);
 function toast(s) { const e = $('toast'); e.textContent = s; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 function hud() {
   const n = alive();
-  $('lvl').textContent = mode === 'levels' ? 'Level ' + level + (isHard(level) ? ' 😈' : '') + ' • ' + n + ' left' : 'Endless • Best ' + best; $('score').textContent = score;
+  $('lvl').textContent = mode === 'levels' ? 'Level ' + level + ' ' + ICON[kindOf(level)] + ' • ' + n + ' left' : 'Endless • Best ' + best; $('score').textContent = score;
   $('fill').style.width = mode === 'levels' ? Math.max(0, 100 - n / total * 100) + '%' : '100%';
   $('coins').textContent = coins; $('best').textContent = best;
-  $('pickTxt').textContent = 'Level ' + level + (isHard(level) ? ' 😈' : ''); $('prevBtn').disabled = level <= 1; $('nextBtn').disabled = level >= maxLevel;
   for (const k in POW) { const e = $('p_' + k); e.classList.toggle('off', !free[k] && coins < POW[k][2]); e.lastChild.textContent = free[k] ? 'FREE' + (free[k] > 1 ? ' ' + free[k] : '') : POW[k][2]; }
   $('streak').lastChild.textContent = streak + '/' + STREAK; $('streak').className = streak >= 5 ? 'hot' : '';
 }
@@ -424,18 +504,37 @@ function buy(kind) {
 const BONUS = [['dailyBtn', 'bonusDaily', 500, 1, '🎁 Daily'], ['weeklyBtn', 'bonusWeekly', 2000, 7, '📅 Weekly'], ['monthlyBtn', 'bonusMonthly', 10000, 30, '🏆 Monthly']];
 const wait = b => { const l = store.get(b[1]); return l ? Math.max(0, b[3] * 864e5 - (Date.now() - l)) : 0; };
 function bonuses() {
-  for (const b of BONUS) { const h = Math.ceil(wait(b) / 36e5), e = $(b[0]); e.className = h ? 'wait' : ''; e.innerHTML = b[4] + '<br><b>' + (h ? '⏳ ' + (h > 48 ? Math.ceil(h / 24) + ' days' : h + ' h') : '+' + b[2]) + '</b>'; }
+  for (const b of BONUS) { const h = Math.ceil(wait(b) / 36e5), e = $(b[0]); e.className = 'tile ' + (h ? 'wait' : 'ready'); e.innerHTML = b[4].replace(/^(\S+) /, '<span>$1</span>') + '<br><b>' + (h ? '⏳ ' + (h > 48 ? Math.ceil(h / 24) + ' days' : h + ' h') : '+' + b[2]) + '</b>'; }
 }
-BONUS.forEach(b => $(b[0]).onclick = () => { if (!wait(b)) { coins += b[2]; store.set('bubbleCoins', coins); store.set(b[1], Date.now()); beep(880); hud(); } bonuses(); });
-function menu() { playing = false; aiming = false; shot = null; clearTimeout(endTimer); level = Math.min(level, maxLevel); $('endOv').classList.remove('on'); $('startOv').classList.add('on'); bonuses(); hud(); }
-$('playBtn').onclick = () => start('levels'); $('classicBtn').onclick = () => start('classic');
-$('prevBtn').onclick = () => { if (level > 1) { level--; peek(); } }; $('nextBtn').onclick = () => { if (level < maxLevel) { level++; peek(); } };
+BONUS.forEach(b => $(b[0]).onclick = () => { if (!wait(b)) { coins += b[2]; store.set('bubbleCoins', coins); store.set(b[1], Date.now()); beep(880); hud(); shop(); } bonuses(); });
+function menu() { playing = false; over = true; aiming = false; shot = null; clearTimeout(endTimer); $('endOv').classList.remove('on'); $('startOv').classList.add('on'); home(); }
+function home() { // the menu: next level, bonuses and a map with every level that is open
+  mode = 'levels'; level = maxLevel; hud(); bonuses(); shop(); tab('tHome');
+  $('hLevel').textContent = maxLevel; $('playTxt').textContent = 'Level ' + maxLevel + ' ' + ICON[kindOf(maxLevel)]; $('sWon').textContent = maxLevel - 1;
+  let stars = 0; for (let n = 1; n < maxLevel; n++) stars += store.get('bubbleStar_' + n); $('sStars').textContent = stars;
+  const last = maxLevel + 3, step = 92, y = n => (last - n) * step + 40, x = n => 50 + 30 * Math.sin(n * 1.05); let h = '';
+  for (let n = 1; n <= last; n++) {
+    if (n < last) for (let i = 1; i < 4; i++) h += '<i class="dot" style="left:' + (x(n) + (x(n + 1) - x(n)) * i / 4) + '%;top:' + (y(n) + 31 + (y(n + 1) - y(n)) * i / 4) + 'px"></i>';
+    const st = store.get('bubbleStar_' + n), k = ICON[kindOf(n)];
+    h += '<button class="node ' + (n > maxLevel ? 'lock' : n === maxLevel ? 'cur' : '') + '" data-n="' + n + '" aria-label="Level ' + n + '" style="left:' + x(n) + '%;top:' + y(n) + 'px">' + (n > maxLevel ? '🔒' : n) + (k ? '<u>' + k + '</u>' : '') + (n < maxLevel ? '<small>' + '⭐'.repeat(Math.max(1, st)) + '</small>' : '') + '</button>';
+  }
+  $('map').style.height = y(1) + 100 + 'px'; $('map').innerHTML = h; $('tHome').scrollTop = 0;
+}
+$('map').onclick = e => { const b = e.target.closest('.node'); if (!b) return; const n = +b.dataset.n; if (n > maxLevel) return beep(200); level = n; start('levels'); };
+function tab(id) { for (const t of ['tHome', 'tShop', 'tMore']) $(t).classList.toggle('on', t === id); for (const b of $('nav').children) b.classList.toggle('on', b.dataset.t === id); }
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) { shop(); tab(b.dataset.t); } };
+const INFO = { bomb: ['Bomb', 'Blows up a big circle.'], fire: ['Fire rocket', 'Burns its whole line up to the top.'], bolt: ['Lightning', 'Clears two full rows.'], rainbow: ['Rainbow', 'Matches any color.'] };
+function shop() {
+  $('shop').innerHTML = Object.keys(INFO).map(k => '<div class="white shop"><span>' + POW[k][0] + '</span><p><b>' + INFO[k][0] + '</b><br>' + INFO[k][1] + '<br>You have: <b>' + free[k] + '</b></p><button data-k="' + k + '"' + (coins < POW[k][2] ? ' disabled' : '') + '>🪙 ' + POW[k][2] + '</button></div>').join('');
+}
+$('shop').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const k = b.dataset.k; coins -= POW[k][2]; free[k]++; store.set('bubbleCoins', coins); store.set('bubbleFree_' + k, free[k]); beep(880); hud(); shop(); };
+$('playBtn').onclick = () => { level = maxLevel; start('levels'); }; $('classicBtn').onclick = () => start('classic');
 $('menuBtn').onclick = $('homeBtn').onclick = menu; $('restartBtn').onclick = () => { if (playing) start(mode); };
-$('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; };
+const sound = () => { soundOn = !soundOn; showSound(); }, showSound = () => { $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; $('soundBtn2').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF'; };
+$('soundBtn').onclick = $('soundBtn2').onclick = sound; showSound();
 for (const k in POW) $('p_' + k).onclick = () => buy(k);
-function peek() { mode = 'levels'; moves = movesFor(level); streak = 0; buildLevel(level); total = alive(); dirty = true; hud(); }
 window.addEventListener('resize', fit); setInterval(bonuses, 60000);
-fit(); peek(); bonuses(); requestAnimationFrame(loop);
+fit(); buildLevel(level); home(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
