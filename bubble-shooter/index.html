@@ -160,7 +160,7 @@ function newGame() {
 }
 function setupLevel() {
   // Unlimited levels: stylish patterns like diamond, heart, stripes, pyramid
-  const rows = Math.min(8 + Math.floor(level / 2), 13);
+  const rows = Math.min(11 + Math.floor(level / 3), 14);
   const nColors = Math.min(4 + Math.floor(level / 3), 7);
   const pal = COLORS.slice(0, nColors);
   const pattern = [6,0,1,7,2,3,4,5][(level - 1) % 8]; // Level 1 = flower
@@ -185,14 +185,15 @@ function setupLevel() {
       } else if (pattern === 4) {   // pyramid
         color = d <= r ? pal[(c + r) % nColors] : null;
         if (r === 0) color = pal[c % nColors];
-      } else if (pattern === 6) {   // big flower in the middle, triangles on sides
-        const dx = (c - cx) * 1.15, dy = r - rows / 2;
+      } else if (pattern === 6) {   // big flower, full board, triangles on sides (original design, same style)
+        const dx = (c - cx + .5) * 1.05, dy = (r - rows / 2 + .5) * 1.25;
         const dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
-        const petal = Math.abs(Math.sin(ang * 3)) * 3.2 + 1.6;
-        if (dist < 1.6) color = '#2196f3';
-        else if (dist < petal + 2.2) color = (Math.floor(ang * 3 / Math.PI) % 2) ? '#f44336' : '#ff9800';
-        else if (Math.abs(c - cx) > cx - r * .8) color = '#ffeb3b';
-        else color = (r + c) % 2 ? '#9c27b0' : '#2196f3';
+        const petalEdge = 4.6 + Math.sin(ang * 6) * 1.5;
+        if (dist < 1.7) color = '#2196f3';
+        else if (dist < 2.6) color = '#ffeb3b';
+        else if (dist < petalEdge) color = Math.sin(ang * 6) > 0 ? '#f44336' : '#ff9800';
+        else if (Math.abs(c - cx + .5) > cx - Math.abs(r - rows / 2) * .85) color = '#ffeb3b';
+        else color = (Math.floor(r / 2) + Math.floor(c / 2)) % 2 ? '#9c27b0' : '#2196f3';
       } else if (pattern === 7) {   // star / geometric triangles
         const dx = Math.abs(c - cx), dy = Math.abs(r - rows / 2);
         if (dx < 1.5 && dy < rows / 2) color = '#ffeb3b';
@@ -231,6 +232,7 @@ function drawBubble(x, y, color, rad) {
   const g = ctx.createRadialGradient(x - rad*.35, y - rad*.4, rad*.15, x, y, rad);
   g.addColorStop(0, '#ffffff'); g.addColorStop(.35, color); g.addColorStop(1, shade(color, -55));
   ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.stroke();
   ctx.beginPath(); ctx.arc(x - rad*.38, y - rad*.42, rad*.22, 0, 7);
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
 }
