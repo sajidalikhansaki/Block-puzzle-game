@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bubble Shooter - Create by Sajidwebstudio.com</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:'Segoe UI', Arial, sans-serif; color:#fff; overflow-x:hidden;
+    background: radial-gradient(ellipse at 50% 85%, #4a2a9e 0%, #241463 45%, #12083d 100%);
+    min-height:100vh; touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .wrap { max-width:460px; margin:0 auto; padding:12px 12px 20px; width:100%; }
+  @media (max-width:380px) { .logo{font-size:25px} .score{font-size:36px} .best{font-size:15px} }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .best { background:rgba(0,0,0,.3); border-radius:20px; padding:6px 16px 6px 10px;
+    font-weight:700; color:#ffc93c; font-size:18px; }
+  .icon-btn { background:rgba(255,255,255,.15); border:none; color:#cfe3ff; font-size:20px;
+    width:42px; height:42px; border-radius:50%; cursor:pointer; }
+  .logo { text-align:center; font-size:32px; font-weight:900; letter-spacing:1px; margin:2px 0;
+    text-shadow:0 3px 0 rgba(0,0,0,.3); }
+  .logo span:nth-child(1){color:#ff5da2}.logo span:nth-child(2){color:#ffb03a}
+  .logo span:nth-child(3){color:#3ecf4e}.logo span:nth-child(4){color:#4fc3f7}
+  .logo span:nth-child(5){color:#ffcf3f}.logo span:nth-child(6){color:#b388ff}
+  .score { text-align:center; font-size:44px; font-weight:800; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .score.pop { animation:scorePop .3s ease; }
+  @keyframes scorePop { 50% { transform:scale(1.15); } }
+  #gameBox { position:relative; border-radius:14px; overflow:hidden;
+    box-shadow:0 12px 34px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.08); }
+  canvas { display:block; width:100%; }
+  .footer { text-align:center; margin-top:10px; color:#bcd0ff; font-size:14px; }
+  .footer b { color:#ffc93c; }
+  #combo { position:fixed; left:50%; top:40%; transform:translate(-50%,-50%) scale(.6);
+    font-size:42px; font-weight:900; color:#ffcf3f; text-shadow:0 4px 0 rgba(0,0,0,.35);
+    opacity:0; pointer-events:none; z-index:55; text-align:center; }
+  #combo.show { animation:comboPop 1s ease forwards; }
+  @keyframes comboPop { 20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-95%) scale(1)} }
+  .overlay { position:fixed; inset:0; background:rgba(10,6,45,.85); display:none;
+    align-items:center; justify-content:center; z-index:60; padding:20px; }
+  .overlay.show { display:flex; }
+  .card { background:#2a1a7a; border-radius:20px; padding:30px 26px; text-align:center;
+    max-width:340px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+  .card h1 { font-size:32px; margin-bottom:8px; }
+  .card .final { font-size:52px; font-weight:800; color:#ffc93c; margin:8px 0; }
+  .card p { color:#c9d8ff; margin-bottom:20px; }
+  .btn { background:linear-gradient(180deg,#ffb03a,#f07f13); color:#fff; border:none;
+    font-size:20px; font-weight:800; padding:14px 38px; border-radius:30px; cursor:pointer;
+    box-shadow:0 6px 0 #b85a08; }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #b85a08; }
+  .modes { display:flex; gap:8px; justify-content:center; margin:8px 0 4px; }
+  .mode-btn { background:rgba(255,255,255,.15); color:#cfe3ff; border:2px solid transparent;
+    font-size:16px; font-weight:800; padding:9px 20px; border-radius:24px; cursor:pointer; }
+  .mode-btn.active { background:linear-gradient(180deg,#ff7ac8,#e91e63); color:#fff;
+    border-color:#ffc1e3; box-shadow:0 4px 0 #a3134f; }
+  #levelBar { display:none; text-align:center; margin:4px 0 8px; }
+  #levelBar.show { display:block; }
+  #levelText { font-size:19px; font-weight:800; color:#ffcf3f; }
+  .progress { height:14px; background:rgba(0,0,0,.3); border-radius:8px; margin:6px 10px 0; overflow:hidden; }
+  #progressFill { height:100%; width:0%; border-radius:8px; transition:width .35s ease;
+    background:linear-gradient(90deg,#ff7ac8,#ffcf3f); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="best">🏆 <span id="best">0</span></div>
+    <div>
+      <button class="icon-btn" id="soundBtn" title="Sound">🔊</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↻</button>
+    </div>
+  </div>
+  <div class="logo"><span>B</span><span>U</span><span>B</span><span>B</span><span>L</span><span>E</span> SHOOTER</div>
+  <div class="modes">
+    <button class="mode-btn active" id="classicBtn">🎮 Classic</button>
+    <button class="mode-btn" id="levelsBtn">🏁 Levels</button>
+  </div>
+  <div id="levelBar">
+    <div><button class="mode-btn" id="prevLevelBtn" style="padding:4px 14px">◀</button> <span id="levelText">Level 1</span> <button class="mode-btn" id="nextLevelSelectBtn" style="padding:4px 14px">▶</button></div>
+    <div class="progress"><div id="progressFill"></div></div>
+  </div>
+  <div class="score" id="score">0</div>
+  <div id="gameBox"><canvas id="cv"></canvas></div>
+  <div class="footer">Create by : <b>Sajidwebstudio.com</b></div>
+</div>
+<div id="combo"></div>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="overTitle">Game Over</h1>
+    <div class="final" id="finalScore">0</div>
+    <p id="finalBest"></p>
+    <button class="btn" id="againBtn">Play Again</button>
+  </div>
+</div>
+
+<div class="overlay show" id="startOverlay">
+  <div class="card">
+    <h1>🫧 Bubble Shooter</h1>
+    <p>Aim with your finger or mouse, release to shoot.<br>
+    Match 3 or more bubbles of the same color to pop them!</p>
+    <button class="btn" id="playBtn">▶ Play</button>
+    <p style="margin-top:16px;font-size:13px">Create by : <b style="color:#ffc93c">Sajidwebstudio.com</b></p>
+  </div>
+</div>
+<div class="overlay" id="levelOverlay">
+  <div class="card">
+    <h1 id="levelDoneTitle">Level Complete! 🎉</h1>
+    <div class="final" id="levelDoneScore">0</div>
+    <p id="levelDoneText"></p>
+    <button class="btn" id="nextLevelBtn">Next Level ▶</button>
+  </div>
+</div>
+
+<script>
+const COLS = 15, R = 15, ROWH = R * 1.74;
+const W = COLS * R * 2 + R, H = 560;
+const COLORS = ['#f44336','#ff9800','#ffeb3b','#4caf50','#2196f3','#00bcd4','#9c27b0'];
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+cv.width = W * DPR; cv.height = H * DPR;
+ctx.scale(DPR, DPR);
+const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+let grid, score, best = +(localStorage.getItem('bubbleBest') || 0);
+let shooter, nextColor, shot = null, aim = -Math.PI / 2, soundOn = true, over = false, particles = [];
+let mode = 'classic', started = false;
+let level = +(localStorage.getItem('bubbleLevel') || 1);
+let levelTotal = 0;
+
+const colsInRow = r => COLS - (r % 2);
+function cellXY(r, c) { return { x: R + c * R * 2 + (r % 2) * R, y: R + r * ROWH }; }
+function neighbors(r, c) {
+  const odd = r % 2;
+  const d = [[0,-1],[0,1],[-1,odd-1],[-1,odd],[1,odd-1],[1,odd]];
+  return d.map(([dr,dc]) => [r+dr, c+dc])
+    .filter(([nr,nc]) => nr >= 0 && nc >= 0 && nc < colsInRow(nr) && grid[nr] && grid[nr][nc]);
+}
+function randColor() {
+  const present = [...new Set(grid.flat().filter(Boolean))];
+  if (present.length) return present[Math.floor(Math.random() * present.length)];
+  const n = mode === 'classic' ? Math.min(5 + Math.floor(score / 600), 7) : 5;
+  return COLORS[Math.floor(Math.random() * n)];
+}
+function newGame() {
+  if (mode === 'levels') { setupLevel(); }
+  else {
+    grid = [];
+    for (let r = 0; r < 9; r++) {
+      grid.push([]);
+      for (let c = 0; c < colsInRow(r); c++)
+        grid[r].push(COLORS[(Math.floor(r / 2) + Math.floor(c / 3) + (r % 2)) % 6]);
+    }
+  }
+  score = 0; over = false; shot = null; particles = [];
+  shooter = randColor(); nextColor = randColor();
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('levelOverlay').classList.remove('show');
+  updateLevelBar();
+  render();
+}
+function setupLevel() {
+  // Unlimited levels: stylish patterns like diamond, heart, stripes, pyramid
+  const rows = Math.min(11 + Math.floor(level / 3), 14);
+  const nColors = Math.min(4 + Math.floor(level / 3), 7);
+  const pal = COLORS.slice(0, nColors);
+  const pattern = [6,0,1,7,2,3,4,5][(level - 1) % 8]; // Level 1 = flower
+  grid = [];
+  for (let r = 0; r < rows; r++) {
+    grid.push([]);
+    for (let c = 0; c < colsInRow(r); c++) {
+      const cx = colsInRow(r) / 2, d = Math.abs(c - cx + .5);
+      let color = null;
+      if (pattern === 0) {          // diamond in the middle
+        color = d < (r < rows/2 ? r + 1 : rows - r) ? pal[(r + c) % nColors] : pal[r % nColors];
+        if (r > 1 && d >= (r < rows/2 ? r + 1 : rows - r) && (r + c) % 3 === 0) color = null;
+      } else if (pattern === 1) {   // heart-ish
+        const inHeart = (r < 3 && d > 1 && d < 4.5) || (r >= 2 && d < rows - r + 1);
+        color = inHeart ? (d < 2 ? '#f44336' : pal[c % nColors]) : null;
+        if (r === 0) color = pal[c % nColors];
+      } else if (pattern === 2) {   // rainbow stripes
+        color = pal[r % nColors];
+      } else if (pattern === 3) {   // checker
+        color = pal[(r + c) % nColors];
+        if ((r + c) % 4 === 3 && r > 2) color = null;
+      } else if (pattern === 4) {   // pyramid
+        color = d <= r ? pal[(c + r) % nColors] : null;
+        if (r === 0) color = pal[c % nColors];
+      } else if (pattern === 6) {   // big flower, full board, triangles on sides (original design, same style)
+        const dx = (c - cx + .5) * 1.05, dy = (r - rows / 2 + .5) * 1.25;
+        const dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+        const petalEdge = 4.6 + Math.sin(ang * 6) * 1.5;
+        if (dist < 1.7) color = '#2196f3';
+        else if (dist < 2.6) color = '#ffeb3b';
+        else if (dist < petalEdge) color = Math.sin(ang * 6) > 0 ? '#f44336' : '#ff9800';
+        else if (Math.abs(c - cx + .5) > cx - Math.abs(r - rows / 2) * .85) color = '#ffeb3b';
+        else color = (Math.floor(r / 2) + Math.floor(c / 2)) % 2 ? '#9c27b0' : '#2196f3';
+      } else if (pattern === 7) {   // star / geometric triangles
+        const dx = Math.abs(c - cx), dy = Math.abs(r - rows / 2);
+        if (dx < 1.5 && dy < rows / 2) color = '#ffeb3b';
+        else if (dy < 1.5) color = '#ffeb3b';
+        else if (Math.abs(dx - dy) < 1.2) color = '#f44336';
+        else color = (c < cx) ? '#9c27b0' : '#2196f3';
+      } else {                      // rings / target
+        const ring = Math.round(Math.hypot(r - rows/2, (c - cx) * 1.4));
+        color = pal[ring % nColors];
+        if (ring > 4 && (r + c) % 2) color = null;
+      }
+      grid[r].push(color);
+    }
+  }
+  // top row always full so bubbles hang
+  grid[0] = grid[0].map((v, c) => v || pal[c % nColors]);
+  levelTotal = grid.flat().filter(Boolean).length;
+}
+function updateLevelBar() {
+  document.getElementById('levelBar').classList.toggle('show', mode === 'levels');
+  document.getElementById('classicBtn').classList.toggle('active', mode === 'classic');
+  document.getElementById('levelsBtn').classList.toggle('active', mode === 'levels');
+  if (mode === 'levels') {
+    const left = grid ? grid.flat().filter(Boolean).length : levelTotal;
+    document.getElementById('levelText').textContent =
+      '🏁 Level ' + level + '  •  Bubbles left: ' + left;
+    document.getElementById('progressFill').style.width =
+      (levelTotal ? Math.max(0, 100 - left / levelTotal * 100) : 0) + '%';
+  }
+}
+function ensureRows(n) {
+  while (grid.length <= n) grid.push(Array(colsInRow(grid.length)).fill(null));
+}
+function drawBubble(x, y, color, rad) {
+  rad = rad || R - 1;
+  const g = ctx.createRadialGradient(x - rad*.35, y - rad*.4, rad*.15, x, y, rad);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.35, color); g.addColorStop(1, shade(color, -55));
+  ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - rad*.38, y - rad*.42, rad*.22, 0, 7);
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+}
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = v => Math.max(0, Math.min(255, v + amt));
+  return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`;
+}
+function render() {
+  scoreEl.textContent = score;
+  bestEl.textContent = Math.max(best, score);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1b0f55'); bg.addColorStop(.65, '#33207f'); bg.addColorStop(1, '#4a2a9e');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.7)';
+  for (let i = 0; i < 46; i++) {
+    const sx2 = (i * 97) % W, sy2 = (i * 173) % H;
+    ctx.beginPath(); ctx.arc(sx2, sy2, (i % 3) * .7 + .7, 0, 7); ctx.fill();
+  }
+  // danger line
+  ctx.strokeStyle = 'rgba(255,80,80,.5)'; ctx.setLineDash([8,8]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H - 92); ctx.lineTo(W, H - 92); ctx.stroke(); ctx.setLineDash([]);
+  grid.forEach((row, r) => row.forEach((color, c) => {
+    if (color) { const {x,y} = cellXY(r,c); drawBubble(x, y, color); }
+  }));
+  particles.forEach(p => drawBubble(p.x, p.y, p.color, p.r));
+  const sx = W / 2, sy = H - 44;
+  if (!shot && !over) { // dotted aim line
+    let x = sx, y = sy, dx = Math.cos(aim), dy = Math.sin(aim);
+    ctx.fillStyle = 'rgba(255,235,150,.95)';
+    for (let i = 0; i < 26; i++) {
+      x += dx * 17; y += dy * 17;
+      if (x < R) { x = 2 * R - x; dx = -dx; } else if (x > W - R) { x = 2 * (W - R) - x; dx = -dx; }
+      if (y < R) break;
+      if (i % 1 === 0) { ctx.beginPath(); ctx.arc(x, y, 3.4, 0, 7); ctx.fill(); }
+      if (hitsBubble(x, y)) break;
+    }
+  }
+  if (shot) drawBubble(shot.x, shot.y, shot.color, R - 1);
+  // shooter glow + bubble + next
+  const glow = ctx.createRadialGradient(sx, sy, 4, sx, sy, 52);
+  glow.addColorStop(0, 'rgba(255,220,90,.95)'); glow.addColorStop(1, 'rgba(255,220,90,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 52, 0, 7); ctx.fill();
+  drawBubble(sx, sy, shooter, R + 3);
+  drawBubble(sx - 64, sy + 12, nextColor, R - 2);
+  ctx.fillStyle = '#cfe3ff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('NEXT ⇄', sx - 64, sy + 42);
+}
+function hitsBubble(x, y) {
+  for (let r = 0; r < grid.length; r++)
+    for (let c = 0; c < grid[r].length; c++) {
+      if (!grid[r][c]) continue;
+      const p = cellXY(r, c);
+      if ((p.x-x)**2 + (p.y-y)**2 < (R*1.82)**2) return true;
+    }
+  return false;
+}
+function snapAndResolve(x, y, color) {
+  let r = Math.max(0, Math.round((y - R) / ROWH));
+  ensureRows(r + 1);
+  let c = Math.round((x - R - (r % 2) * R) / (R * 2));
+  c = Math.max(0, Math.min(colsInRow(r) - 1, c));
+  if (grid[r][c]) { // find nearest free cell
+    let bestCell = null, bd = 1e9;
+    for (let rr = Math.max(0, r-1); rr <= r+1; rr++) {
+      ensureRows(rr);
+      for (let cc = 0; cc < colsInRow(rr); cc++) {
+        if (grid[rr][cc]) continue;
+        const p = cellXY(rr, cc), d = (p.x-x)**2 + (p.y-y)**2;
+        if (d < bd) { bd = d; bestCell = [rr, cc]; }
+      }
+    }
+    if (bestCell) [r, c] = bestCell;
+  }
+  ensureRows(r);
+  grid[r][c] = color;
+  // match 3+
+  const group = [], seen = new Set([r+','+c]), stack = [[r,c]];
+  while (stack.length) {
+    const [cr, cc] = stack.pop(); group.push([cr, cc]);
+    neighbors(cr, cc).forEach(([nr, nc]) => {
+      if (!seen.has(nr+','+nc) && grid[nr][nc] === color) { seen.add(nr+','+nc); stack.push([nr, nc]); }
+    });
+  }
+  let gained = 0;
+  if (group.length >= 3) {
+    group.forEach(([gr, gc]) => { burst(gr, gc, color); grid[gr][gc] = null; });
+    gained += group.length * 10;
+    // floating bubbles fall
+    const anchored = new Set(), st = [];
+    grid[0].forEach((v, c) => { if (v) { anchored.add('0,'+c); st.push([0,c]); } });
+    while (st.length) {
+      const [cr, cc] = st.pop();
+      neighbors(cr, cc).forEach(([nr, nc]) => {
+        if (!anchored.has(nr+','+nc)) { anchored.add(nr+','+nc); st.push([nr, nc]); }
+      });
+    }
+    let dropped = 0;
+    grid.forEach((row, rr) => row.forEach((v, cc) => {
+      if (v && !anchored.has(rr+','+cc)) { burst(rr, cc, v, true); grid[rr][cc] = null; dropped++; }
+    }));
+    gained += dropped * 20;
+    score += gained;
+    showCombo(group.length + dropped, gained);
+    beep(720); setTimeout(() => beep(960), 110);
+    if (navigator.vibrate) navigator.vibrate(45);
+  } else beep(420);
+  if (score > best) { best = score; localStorage.setItem('bubbleBest', best); }
+  scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
+  // win / lose
+  // if a color is finished on the board, shooter/next auto-change to a remaining color
+  const present = [...new Set(grid.flat().filter(Boolean))];
+  if (present.length) {
+    if (!present.includes(shooter)) shooter = present[Math.floor(Math.random() * present.length)];
+    if (!present.includes(nextColor)) nextColor = present[Math.floor(Math.random() * present.length)];
+  }
+  updateLevelBar();
+  if (!grid.flat().some(Boolean)) {
+    if (mode === 'levels') {
+      over = true; render();
+      if (navigator.vibrate) navigator.vibrate([60,50,60,50,140]);
+      document.getElementById('levelDoneTitle').textContent = 'Level ' + level + ' Complete! 🎉';
+      document.getElementById('levelDoneScore').textContent = score;
+      document.getElementById('levelDoneText').textContent = 'Stylish! Next: Level ' + (level + 1);
+      setTimeout(() => document.getElementById('levelOverlay').classList.add('show'), 500);
+      return;
+    }
+    return endGame(true);
+  }
+  let lowest = 0;
+  grid.forEach((row, rr) => { if (row.some(Boolean)) lowest = rr; });
+  if (cellXY(lowest, 0).y > H - 108) return endGame(false);
+  render();
+}
+function burst(r, c, color, fall) {
+  const p = cellXY(r, c);
+  for (let i = 0; i < 6; i++)
+    particles.push({ x:p.x, y:p.y, color, r:5 + Math.random()*6,
+      vx:(Math.random()-.5)*5, vy: fall ? 2+Math.random()*3 : (Math.random()-.7)*5 });
+}
+function endGame(won) {
+  over = true; render();
+  document.getElementById('overTitle').textContent = won ? 'You Win! 🎉' : 'Game Over';
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalBest').textContent = mode === 'levels'
+    ? 'Level ' + level + ' — try again!'
+    : (score >= best && score > 0 ? '🎉 New Best! ' : '') + 'Best score: ' + best;
+  setTimeout(() => document.getElementById('overlay').classList.add('show'), 500);
+}
+function showCombo(n, gained) {
+  const el = document.getElementById('combo');
+  el.innerHTML = (n >= 8 ? 'Amazing! ⭐' : n >= 5 ? 'Great! 🔥' : 'Nice!') + '<br>+' + gained;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+let audioCtx;
+function beep(freq) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .18);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + .18);
+  } catch(e) {}
+}
+function setAim(e) {
+  const rect = cv.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * W / rect.width;
+  const y = (e.clientY - rect.top) * H / rect.height;
+  aim = Math.atan2(y - (H - 44), x - W / 2);
+  const min = -Math.PI + .28, max = -.28;
+  aim = Math.max(min, Math.min(max, aim));
+  render();
+}
+let aiming = false;
+cv.addEventListener('pointerdown', e => {
+  if (!started || over) return;
+  const rect = cv.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * W / rect.width;
+  const y = (e.clientY - rect.top) * H / rect.height;
+  // tap NEXT bubble (or shooter) to swap instead of shooting
+  if (!shot && Math.hypot(x - (W/2 - 64), y - (H - 32)) < 42) {
+    [shooter, nextColor] = [nextColor, shooter];
+    beep(640); render(); e.preventDefault(); return;
+  }
+  aiming = true; setAim(e); e.preventDefault();
+});
+cv.addEventListener('pointermove', e => { if (aiming) { setAim(e); e.preventDefault(); } });
+window.addEventListener('pointerup', () => {
+  if (!aiming) return;
+  aiming = false;
+  if (shot || over || !started) return;
+  shot = { x: W/2, y: H - 44, vx: Math.cos(aim) * 13, vy: Math.sin(aim) * 13, color: shooter };
+  shooter = nextColor; nextColor = randColor();
+  beep(560);
+});
+function loop() {
+  if (document.hidden) { requestAnimationFrame(loop); return; }
+  if (shot) {
+    shot.x += shot.vx; shot.y += shot.vy;
+    if (shot.x < R || shot.x > W - R) { shot.vx = -shot.vx; shot.x = Math.max(R, Math.min(W - R, shot.x)); }
+    if (shot.y <= R || hitsBubble(shot.x, shot.y)) {
+      const s = shot; shot = null;
+      snapAndResolve(s.x, Math.max(R, s.y), s.color);
+    }
+  }
+  if (particles.length) {
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.r *= .94; });
+    particles = particles.filter(p => p.y < H + 20 && p.r > 1);
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+document.getElementById('playBtn').onclick = () => {
+  started = true;
+  document.getElementById('startOverlay').classList.remove('show');
+  newGame();
+};
+document.getElementById('restartBtn').onclick = () => { started = true; newGame(); };
+document.getElementById('classicBtn').onclick = () => { mode = 'classic'; started = true; document.getElementById('startOverlay').classList.remove('show'); newGame(); };
+document.getElementById('levelsBtn').onclick = () => { mode = 'levels'; started = true; document.getElementById('startOverlay').classList.remove('show'); newGame(); };
+document.getElementById('prevLevelBtn').onclick = () => { if (level > 1) { level--; localStorage.setItem('bubbleLevel', level); mode='levels'; started=true; newGame(); } };
+document.getElementById('nextLevelSelectBtn').onclick = () => { level++; localStorage.setItem('bubbleLevel', level); mode='levels'; started=true; newGame(); };
+document.getElementById('nextLevelBtn').onclick = () => {
+  level++;
+  localStorage.setItem('bubbleLevel', level);
+  newGame();
+};
+document.getElementById('againBtn').onclick = () => { started = true; newGame(); };
+document.getElementById('soundBtn').onclick = e => {
+  soundOn = !soundOn;
+  e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+};
+newGame();
+loop();
+</script>
+</body>
+</html>
