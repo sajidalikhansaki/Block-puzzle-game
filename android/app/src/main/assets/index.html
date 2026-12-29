@@ -35,7 +35,11 @@
     box-shadow: inset 0 -5px 0 rgba(0,0,0,.25), inset 0 4px 0 rgba(255,255,255,.35),
                 inset -4px 0 0 rgba(0,0,0,.12), inset 4px 0 0 rgba(255,255,255,.15);
   }
-  .cell.ghost::after { opacity:.45; }
+  .cell.ghost::after { opacity:.55; }
+  .cell.will-clear::after { animation: glow .45s ease-in-out infinite alternate;
+    box-shadow: inset 0 -5px 0 rgba(0,0,0,.25), inset 0 4px 0 rgba(255,255,255,.5),
+      0 0 14px 3px rgba(120,255,120,.95); filter: brightness(1.45) saturate(1.3); }
+  @keyframes glow { from { filter: brightness(1.2); } to { filter: brightness(1.7); } }
   .cell.clearing::after { animation: pop .3s ease forwards; }
   @keyframes pop { 50% { transform: scale(1.18); } 100% { transform: scale(0); opacity:0; } }
   .tray { display:flex; justify-content:space-around; align-items:center; min-height:130px; margin-top:18px; }
@@ -185,6 +189,15 @@ function render(ghost, clearing) {
   scoreEl.textContent = score;
   bestEl.textContent = Math.max(best, score);
   boardEl.innerHTML = '';
+  let clearSet = new Set();
+  if (ghost) {
+    const sim = board.map(row => row.slice());
+    ghost.cells.forEach(([r, c]) => sim[r][c] = ghost.color);
+    for (let i = 0; i < SIZE; i++) {
+      if (sim[i].every(v => v)) for (let c = 0; c < SIZE; c++) clearSet.add(i + ',' + c);
+      if (sim.every(row => row[i])) for (let r = 0; r < SIZE; r++) clearSet.add(r + ',' + i);
+    }
+  }
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const cell = document.createElement('div');
@@ -197,6 +210,7 @@ function render(ghost, clearing) {
         cell.classList.add('filled', 'ghost');
         cell.style.setProperty('--c', ghost.color);
       }
+      if (clearSet.has(r + ',' + c)) cell.classList.add('will-clear');
       boardEl.appendChild(cell);
     }
   }
