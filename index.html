@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Block Puzzle by Sajid</title>
+<title>Block Puzzle - Create by Sajidwebstudio.com</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
@@ -69,14 +69,36 @@
     box-shadow:0 6px 0 #b85a08;
   }
   .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #b85a08; }
+  .logo { text-align:center; font-size:34px; font-weight:900; letter-spacing:1px; margin:4px 0 2px;
+    text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .logo span:nth-child(1){color:#ffb03a}.logo span:nth-child(2){color:#3ecf4e}
+  .logo span:nth-child(3){color:#ff5da2}.logo span:nth-child(4){color:#4fc3f7}
+  .logo span:nth-child(5){color:#ffcf3f}
+  .score.pop { animation: scorePop .3s ease; }
+  @keyframes scorePop { 50% { transform: scale(1.15); } }
+  .piece { animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .piece.cant { animation:none; }
+  #combo { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%) scale(.6);
+    font-size:44px; font-weight:900; color:#ffcf3f; text-shadow:0 4px 0 rgba(0,0,0,.35);
+    opacity:0; pointer-events:none; z-index:55; text-align:center; white-space:nowrap; }
+  #combo.show { animation: comboPop 1s ease forwards; }
+  @keyframes comboPop { 20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+    40%{transform:translate(-50%,-60%) scale(1)} 100%{opacity:0;transform:translate(-50%,-90%) scale(1)} }
+  .top-btns { display:flex; gap:8px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="best">🏆 <span id="best">0</span></div>
-    <button class="icon-btn" id="restartBtn" title="Restart">↻</button>
+    <div class="top-btns">
+      <button class="icon-btn" id="undoBtn" title="Undo">↩</button>
+      <button class="icon-btn" id="soundBtn" title="Sound">🔊</button>
+      <button class="icon-btn" id="restartBtn" title="Restart">↻</button>
+    </div>
   </div>
+  <div class="logo"><span>B</span><span>L</span><span>O</span><span>C</span><span>K</span> PUZZLE</div>
   <div class="score" id="score">0</div>
   <div class="board-box"><div id="board"></div></div>
   <div class="tray" id="tray"></div>
@@ -84,6 +106,7 @@
 </div>
 
 <div id="drag"></div>
+<div id="combo"></div>
 
 <div class="overlay" id="overlay">
   <div class="card">
@@ -117,6 +140,7 @@ const SHAPES = [
 ];
 
 let board, pieces, score, best = +(localStorage.getItem('blockPuzzleBest') || 0);
+let soundOn = true, undoState = null, busy = false;
 const boardEl = document.getElementById('board');
 const trayEl = document.getElementById('tray');
 const dragEl = document.getElementById('drag');
@@ -125,7 +149,7 @@ const bestEl = document.getElementById('best');
 
 function newGame() {
   board = Array.from({length: SIZE}, () => Array(SIZE).fill(null));
-  score = 0;
+  score = 0; undoState = null; busy = false;
   document.getElementById('overlay').classList.remove('show');
   dealPieces();
   render();
@@ -157,7 +181,7 @@ function anyMove(shape) {
   return false;
 }
 
-function render(ghost) {
+function render(ghost, clearing) {
   scoreEl.textContent = score;
   bestEl.textContent = Math.max(best, score);
   boardEl.innerHTML = '';
@@ -167,6 +191,7 @@ function render(ghost) {
       cell.className = 'cell';
       if (board[r][c]) {
         cell.classList.add('filled');
+        if (clearing && clearing.has(r + ',' + c)) cell.classList.add('clearing');
         cell.style.setProperty('--c', board[r][c]);
       } else if (ghost && ghost.cells.some(([gr, gc]) => gr === r && gc === c)) {
         cell.classList.add('filled', 'ghost');
@@ -208,6 +233,8 @@ function pieceEl(p, cellSize) {
 }
 
 function place(index, r, c) {
+  if (busy) return;
+  undoState = { board: board.map(row => row.slice()), pieces: JSON.parse(JSON.stringify(pieces)), score };
   const p = pieces[index];
   p.shape.forEach(([dr, dc]) => board[r + dr][c + dc] = p.color);
   p.used = true;
@@ -219,28 +246,55 @@ function place(index, r, c) {
     if (board.every(row => row[i])) fullCols.push(i);
   }
   const lines = fullRows.length + fullCols.length;
+  const finish = () => {
+    if (pieces.every(p => p.used)) dealPieces();
+    if (score > best) { best = score; localStorage.setItem('blockPuzzleBest', best); }
+    render();
+    scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
+    if (!pieces.some(p => !p.used && anyMove(p.shape))) {
+      if (navigator.vibrate) navigator.vibrate([80, 60, 120]);
+      setTimeout(() => {
+        document.getElementById('finalScore').textContent = score;
+        document.getElementById('finalBest').textContent =
+          (score >= best && score > 0 ? '🎉 New Best! ' : '') + 'Best score: ' + best;
+        document.getElementById('overlay').classList.add('show');
+      }, 450);
+    }
+  };
   if (lines) {
-    score += lines * SIZE + (lines - 1) * 10;
-    fullRows.forEach(r => board[r].fill(null));
-    fullCols.forEach(c => board.forEach(row => row[c] = null));
-    beep(660 + lines * 80);
-  } else beep(440);
-
-  if (pieces.every(p => p.used)) dealPieces();
-  if (score > best) { best = score; localStorage.setItem('blockPuzzleBest', best); }
-  render();
-
-  if (!pieces.some(p => !p.used && anyMove(p.shape))) {
+    busy = true;
+    const gained = lines * SIZE + (lines - 1) * 20;
+    score += gained;
+    const clearing = new Set();
+    fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) clearing.add(r + ',' + c); });
+    fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) clearing.add(r + ',' + c); });
+    render(null, clearing);
+    showCombo(lines, gained);
+    beep(660 + lines * 80); setTimeout(() => beep(880 + lines * 80), 110);
+    if (navigator.vibrate) navigator.vibrate(40 + lines * 25);
     setTimeout(() => {
-      document.getElementById('finalScore').textContent = score;
-      document.getElementById('finalBest').textContent = 'Best score: ' + best;
-      document.getElementById('overlay').classList.add('show');
-    }, 450);
+      fullRows.forEach(r => board[r].fill(null));
+      fullCols.forEach(c => board.forEach(row => row[c] = null));
+      busy = false;
+      finish();
+    }, 320);
+  } else {
+    beep(440);
+    finish();
   }
+}
+
+function showCombo(lines, gained) {
+  const el = document.getElementById('combo');
+  const words = ['', 'Nice!', 'Great! 🔥', 'Amazing! ⭐', 'Unbelievable! 👑'];
+  el.innerHTML = (lines > 1 ? 'COMBO x' + lines + '<br>' : '') +
+    (words[Math.min(lines, 4)] || '') + '<br>+' + gained;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 
 let audioCtx;
 function beep(freq) {
+  if (!soundOn) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -309,6 +363,17 @@ window.addEventListener('pointerup', () => {
 });
 
 document.getElementById('restartBtn').onclick = newGame;
+document.getElementById('soundBtn').onclick = e => {
+  soundOn = !soundOn;
+  e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+};
+document.getElementById('undoBtn').onclick = () => {
+  if (!undoState || busy) return;
+  board = undoState.board; pieces = undoState.pieces; score = undoState.score;
+  undoState = null;
+  document.getElementById('overlay').classList.remove('show');
+  render();
+};
 document.getElementById('againBtn').onclick = newGame;
 newGame();
 </script>
