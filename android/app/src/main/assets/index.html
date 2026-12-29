@@ -90,6 +90,17 @@
   @keyframes comboPop { 20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
     40%{transform:translate(-50%,-60%) scale(1)} 100%{opacity:0;transform:translate(-50%,-90%) scale(1)} }
   .top-btns { display:flex; gap:8px; }
+  .modes { display:flex; gap:8px; justify-content:center; margin:10px 0 4px; }
+  .mode-btn { background:rgba(255,255,255,.15); color:#cfe3ff; border:2px solid transparent;
+    font-size:16px; font-weight:800; padding:9px 20px; border-radius:24px; cursor:pointer; }
+  .mode-btn.active { background:linear-gradient(180deg,#ffb03a,#f07f13); color:#fff;
+    border-color:#ffd28a; box-shadow:0 4px 0 #b85a08; }
+  #levelBar { display:none; text-align:center; margin:6px 0 10px; }
+  #levelBar.show { display:block; }
+  #levelText { font-size:19px; font-weight:800; color:#ffcf3f; }
+  .progress { height:14px; background:rgba(0,0,0,.3); border-radius:8px; margin:6px 10px 0; overflow:hidden; }
+  #progressFill { height:100%; width:0%; border-radius:8px; transition:width .35s ease;
+    background:linear-gradient(90deg,#3ecf4e,#b6f34d); }
 </style>
 </head>
 <body>
@@ -103,6 +114,14 @@
     </div>
   </div>
   <div class="logo"><span>B</span><span>L</span><span>O</span><span>C</span><span>K</span> PUZZLE</div>
+  <div class="modes">
+    <button class="mode-btn active" id="classicBtn">🎮 Classic</button>
+    <button class="mode-btn" id="levelsBtn">🏁 Levels</button>
+  </div>
+  <div id="levelBar">
+    <div id="levelText">Level 1</div>
+    <div class="progress"><div id="progressFill"></div></div>
+  </div>
   <div class="score" id="score">0</div>
   <div class="board-box"><div id="board"></div></div>
   <div class="tray" id="tray"></div>
@@ -118,6 +137,15 @@
     <div class="final" id="finalScore">0</div>
     <p id="finalBest"></p>
     <button class="btn" id="againBtn">Play Again</button>
+  </div>
+</div>
+
+<div class="overlay" id="levelOverlay">
+  <div class="card">
+    <h1 id="levelDoneTitle">Level Complete! 🎉</h1>
+    <div class="final" id="levelDoneScore">0</div>
+    <p id="levelDoneText"></p>
+    <button class="btn" id="nextLevelBtn">Next Level ▶</button>
   </div>
 </div>
 
@@ -145,6 +173,9 @@ const SHAPES = [
 
 let board, pieces, score, best = +(localStorage.getItem('blockPuzzleBest') || 0);
 let soundOn = true, undoState = null, busy = false;
+let mode = 'classic';
+let level = +(localStorage.getItem('blockPuzzleLevel') || 1);
+let linesDone = 0, linesTarget = 5;
 const boardEl = document.getElementById('board');
 const trayEl = document.getElementById('tray');
 const dragEl = document.getElementById('drag');
@@ -181,17 +212,49 @@ function newGame(intro) {
       setTimeout(() => {
         board = Array.from({length: SIZE}, () => Array(SIZE).fill(null));
         busy = false;
+        if (mode === 'levels') setupLevel();
         render();
       }, 380);
     }, 1100);
-  } else render();
+  } else { if (mode === 'levels') setupLevel(); render(); }
+}
+
+function setupLevel() {
+  linesDone = 0;
+  linesTarget = 4 + level; // unlimited levels, target grows
+  const density = Math.min(0.16 + level * 0.02, 0.46);
+  board = Array.from({length: SIZE}, () =>
+    Array.from({length: SIZE}, () =>
+      Math.random() < density ? COLORS[Math.floor(Math.random() * COLORS.length)] : null));
+  // never start with a full row/column
+  for (let i = 0; i < SIZE; i++) {
+    if (board[i].every(v => v)) board[i][Math.floor(Math.random() * SIZE)] = null;
+    if (board.every(row => row[i])) board[Math.floor(Math.random() * SIZE)][i] = null;
+  }
+  dealPieces();
+  updateLevelBar();
+}
+function updateLevelBar() {
+  document.getElementById('levelBar').classList.toggle('show', mode === 'levels');
+  document.getElementById('classicBtn').classList.toggle('active', mode === 'classic');
+  document.getElementById('levelsBtn').classList.toggle('active', mode === 'levels');
+  document.getElementById('levelText').textContent =
+    '🏁 Level ' + level + '  •  Lines ' + Math.min(linesDone, linesTarget) + '/' + linesTarget;
+  document.getElementById('progressFill').style.width =
+    Math.min(100, linesDone / linesTarget * 100) + '%';
 }
 
 function randomPiece() {
   const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
   return { shape, color: COLORS[Math.floor(Math.random() * COLORS.length)], used:false };
 }
-function dealPieces() { pieces = [randomPiece(), randomPiece(), randomPiece()]; }
+function dealPieces() {
+  pieces = [randomPiece(), randomPiece(), randomPiece()];
+  let tries = 0;
+  while (board && !pieces.some(p => anyMove(p.shape)) && tries++ < 60) {
+    pieces[Math.floor(Math.random() * 3)] = randomPiece();
+  }
+}
 
 function dims(shape) {
   return {
@@ -293,12 +356,24 @@ function place(index, r, c) {
     if (score > best) { best = score; localStorage.setItem('blockPuzzleBest', best); }
     render();
     scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
+    if (mode === 'levels' && linesDone >= linesTarget) {
+      if (navigator.vibrate) navigator.vibrate([60, 50, 60, 50, 140]);
+      setTimeout(() => {
+        document.getElementById('levelDoneTitle').textContent = 'Level ' + level + ' Complete! 🎉';
+        document.getElementById('levelDoneScore').textContent = score;
+        document.getElementById('levelDoneText').textContent =
+          'Great job! Next: Level ' + (level + 1) + ' — clear ' + (5 + level) + ' lines.';
+        document.getElementById('levelOverlay').classList.add('show');
+      }, 500);
+      return;
+    }
     if (!pieces.some(p => !p.used && anyMove(p.shape))) {
       if (navigator.vibrate) navigator.vibrate([80, 60, 120]);
       setTimeout(() => {
         document.getElementById('finalScore').textContent = score;
-        document.getElementById('finalBest').textContent =
-          (score >= best && score > 0 ? '🎉 New Best! ' : '') + 'Best score: ' + best;
+        document.getElementById('finalBest').textContent = mode === 'levels'
+          ? 'Level ' + level + ' • Lines ' + linesDone + '/' + linesTarget + ' — try again!'
+          : (score >= best && score > 0 ? '🎉 New Best! ' : '') + 'Best score: ' + best;
         document.getElementById('overlay').classList.add('show');
       }, 450);
     }
@@ -312,6 +387,7 @@ function place(index, r, c) {
     fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) clearing.add(r + ',' + c); });
     render(null, clearing);
     showCombo(lines, gained);
+    if (mode === 'levels') { linesDone += lines; updateLevelBar(); }
     beep(660 + lines * 80); setTimeout(() => beep(880 + lines * 80), 110);
     if (navigator.vibrate) navigator.vibrate(40 + lines * 25);
     setTimeout(() => {
@@ -392,7 +468,7 @@ function moveDrag(e) {
   const p = pieces[drag.index];
   if (canPlace(p.shape, r, c)) {
     render({ color: p.color, cells: p.shape.map(([dr, dc]) => [r + dr, c + dc]) });
-  } else render();
+  } else { if (mode === 'levels') setupLevel(); render(); }
 }
 window.addEventListener('pointermove', e => { if (drag) { moveDrag(e); e.preventDefault(); } }, { passive:false });
 window.addEventListener('pointerup', () => {
@@ -405,6 +481,14 @@ window.addEventListener('pointerup', () => {
 });
 
 document.getElementById('restartBtn').onclick = () => newGame(false);
+document.getElementById('classicBtn').onclick = () => { mode = 'classic'; updateLevelBar(); newGame(false); };
+document.getElementById('levelsBtn').onclick = () => { mode = 'levels'; updateLevelBar(); newGame(false); };
+document.getElementById('nextLevelBtn').onclick = () => {
+  level++;
+  localStorage.setItem('blockPuzzleLevel', level);
+  document.getElementById('levelOverlay').classList.remove('show');
+  newGame(false);
+};
 document.getElementById('soundBtn').onclick = e => {
   soundOn = !soundOn;
   e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
